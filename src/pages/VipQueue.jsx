@@ -72,7 +72,7 @@ export default function VipQueue() {
       car_color: form.carColor,
       contact_person: form.contactPerson,
       added_by: user?.name || 'Admin',
-      timestamp: new Date().toLocaleTimeString()
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })
     }]);
 
     if (!error) {

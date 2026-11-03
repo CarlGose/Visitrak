@@ -68,6 +68,18 @@ const formatDateDisplay = (dateStr) => {
   return dateStr;
 };
 
+
+const formatTime = (t) => {
+  if (!t) return null;
+  if (/am|pm/i.test(t)) return t;
+  const parts = t.split(':');
+  if (parts.length < 2) return t;
+  let h = parseInt(parts[0], 10);
+  const m = parts[1].padStart(2, '0');
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${m} ${ampm}`;
+};
 export default function GuardDashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -217,7 +229,7 @@ function VipForm({ onBack }) {
       car_color: form.carColor,
       contact_person: form.contactPerson,
       added_by: user?.name,
-      timestamp: new Date().toLocaleTimeString()
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })
     }]);
 
     if (!error) {
@@ -420,7 +432,7 @@ function GuardLogs({ onBack }) {
               <div key={v.logs_id} className="gl-row" style={showVip ? { borderLeftColor: '#fbc02d' } : {}}>
                 <div className="gl-left">
                   <p className="gl-name">{v.name}</p>
-                  <p className="gl-sub"><strong>Time in:</strong> {v.time_in}{v.gate_in ? ` (${v.gate_in})` : ''}</p>
+                  <p className="gl-sub"><strong>Time in:</strong> {formatTime(v.time_in)}{v.gate_in ? ` (${v.gate_in})` : ''}</p>
                   <p className="gl-sub" style={{ color: '#555' }}>Time Out: {v.time_out || '—'}{v.time_out && v.gate_out ? ` (${v.gate_out})` : ''}</p>
                 </div>
                 <div className="gl-right">
@@ -541,7 +553,7 @@ function QrScanner({ onBack }) {
 
         const dateToCheck = parsed.date || getLocalISO();
         const now = new Date();
-        const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
 
         // Fetch logs relevant to this user
         const { data: userLogs, error } = await supabase
@@ -835,7 +847,7 @@ function VipQueueList({ onBack }) {
       destination: vip.person_to_visit || vip.destination || 'VIP Visit',
       purpose: `VIP | Passengers: ${pCount} | Vehicle: ${vehicleStr || '—'} | Plate: ${vip.plate || '—'} | Contact: ${vip.contact_person || '—'}`,
       date: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(),
-      time_in: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      time_in: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }),
       time_out: null,
       is_active: true,
       is_vip: true,
@@ -988,7 +1000,7 @@ function ActiveVisitorsScreen({ onBack }) {
   const handleManualTimeOut = async (log) => {
     if (!window.confirm(`Are you sure you want to manually time out ${log.name}?`)) return;
 
-    const timeString = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const timeString = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
 
     const { error } = await supabase
       .from('visitor_logs')
@@ -1104,7 +1116,7 @@ function ActiveVisitorsScreen({ onBack }) {
               <div key={v.logs_id} className="gl-row gl-row--active" style={showVip ? { borderLeftColor: '#fbc02d' } : {}}>
                 <div className="gl-left">
                   <p className="gl-name">{v.name}</p>
-                  <p className="gl-sub"><strong>Time in:</strong> {v.time_in}{v.gate_in ? ` (${v.gate_in})` : ''}</p>
+                  <p className="gl-sub"><strong>Time in:</strong> {formatTime(v.time_in)}{v.gate_in ? ` (${v.gate_in})` : ''}</p>
                   <p className="gl-sub gl-timeout">Time Out: —</p>
                   {!v.is_vip && v.valid_id && (
                     <p className="gl-sub" style={{ marginTop: '4px' }}>

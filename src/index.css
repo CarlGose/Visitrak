@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&display=swap');
 
 *,
 *::before,
@@ -29,7 +29,7 @@
   --color-yellow-card: #f5e6b0;
   --color-green-card-border: #4a7c59;
   --color-active: #22a06b;
-  --font-main: 'Outfit', sans-serif;
+  --font-main: 'Bebas Neue', 'Outfit', sans-serif;
 
   /* Claymorphism radii — puffy, inflated look */
   --radius-sm: 16px;

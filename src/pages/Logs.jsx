@@ -4,6 +4,18 @@ import { supabase } from '../supabaseClient';
 import * as XLSX from 'xlsx';
 import './Logs.css';
 
+
+const formatTime = (t) => {
+  if (!t) return null;
+  if (/am|pm/i.test(t)) return t;
+  const parts = t.split(':');
+  if (parts.length < 2) return t;
+  let h = parseInt(parts[0], 10);
+  const m = parts[1].padStart(2, '0');
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${m} ${ampm}`;
+};
 export default function Logs() {
   const getTodayString = () => {
     const d = new Date();
@@ -175,8 +187,8 @@ export default function Logs() {
       if (log.is_vip) {
         return {
           Date: formatDateDisplay(log.date),
-          'Time In': log.time_in,
-          'Time Out': log.time_out || 'Active',
+          'Time In': formatTime(log.time_in),
+          'Time Out': formatTime(log.time_out) || 'Active',
           Duration: log.time_out ? calculateDuration(log.time_in, log.time_out) : '-',
           Name: log.name,
           Type: 'VIP',
@@ -190,8 +202,8 @@ export default function Logs() {
       } else {
         return {
           Date: formatDateDisplay(log.date),
-          'Time In': log.time_in,
-          'Time Out': log.time_out || 'Active',
+          'Time In': formatTime(log.time_in),
+          'Time Out': formatTime(log.time_out) || 'Active',
           Duration: log.time_out ? calculateDuration(log.time_in, log.time_out) : '-',
           Name: log.name,
           Type: 'Regular',
@@ -319,10 +331,10 @@ export default function Logs() {
                   sortedLogs.map((log) => (
                     <tr key={`log-${log.logs_id}`}>
                       <td>{formatDateDisplay(log.date)}</td>
-                      <td>{log.time_in}</td>
+                      <td>{formatTime(log.time_in)}</td>
                       <td>{log.gate_in || '—'}</td>
                       <td className={log.time_out ? '' : 'time-out-active'}>
-                        {log.time_out || 'Active'}
+                        {formatTime(log.time_out) || 'Active'}
                       </td>
                       <td>{log.gate_out || '—'}</td>
                       <td>{log.time_out ? calculateDuration(log.time_in, log.time_out) : '-'}</td>

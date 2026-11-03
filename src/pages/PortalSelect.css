@@ -3,7 +3,7 @@
    University Campus Background & Animated Glassmorphic Experience
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Cinzel:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
 
 /* ── Page Root ──────────────────────────────────────────── */
 .ps-page {
@@ -13,7 +13,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-main, 'Outfit', sans-serif);
+  font-family: var(--font-main, 'Bebas Neue', sans-serif);
   position: relative;
   overflow-x: hidden;
   overflow-y: auto;
@@ -297,7 +297,7 @@
   font-size: 0.68rem;
   letter-spacing: 2px;
   font-weight: 700;
-  color: #a8f0cc;
+  color: #0a3320;
   background: rgba(27, 99, 72, 0.35);
   padding: 3px 10px;
   border-radius: 999px;
@@ -306,13 +306,13 @@
 }
 
 .ps-brand-name {
-  font-family: var(--font-main, 'Outfit', sans-serif);
+  font-family: var(--font-main, 'Bebas Neue', sans-serif);
   font-size: 3.4rem;
   font-weight: 900;
   letter-spacing: -1px;
   line-height: 1;
   margin: 0;
-  background: linear-gradient(135deg, #4ade80 0%, #86efac 35%, #fde68a 75%, #fbbf24 100%);
+  background: linear-gradient(135deg, #0f3d20 0%, #1b6348 40%, #7a5200 75%, #4a3000 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -322,10 +322,9 @@
 .ps-brand-tagline {
   font-size: 0.95rem;
   font-weight: 500;
-  color: rgba(220, 240, 228, 0.92);
+  color: #1a2a1a;
   margin: 3px 0 0;
   letter-spacing: 0.1px;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }
 
 /* Brand Logos with gentle levitation */
@@ -388,15 +387,14 @@
 }
 
 .ps-prompt {
-  font-family: var(--font-main, 'Outfit', sans-serif);
+  font-family: var(--font-main, 'Bebas Neue', sans-serif);
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.92);
+  color: #0f1a0f;
   margin: 0;
   white-space: nowrap;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }
 
 /* ── Portal Cards Container ──────────────────────────────── */
@@ -546,13 +544,12 @@
 }
 
 .ps-card-label {
-  font-family: var(--font-main, 'Outfit', sans-serif);
+  font-family: var(--font-main, 'Bebas Neue', sans-serif);
   font-size: 1.45rem;
   font-weight: 800;
-  color: #ffffff;
+  color: #0f1a0f;
   line-height: 1.2;
   letter-spacing: -0.3px;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }
 
 .ps-card-badge {
@@ -572,7 +569,6 @@
   color: rgba(220, 235, 225, 0.88);
   font-weight: 400;
   line-height: 1.45;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
 /* Card Action Arrow */
@@ -640,7 +636,7 @@
 .ps-footer-text {
   font-size: 0.8rem;
   font-weight: 600;
-  color: rgba(220, 240, 228, 0.9);
+  color: #1a2a1a;
   text-align: center;
   margin: 0;
   letter-spacing: 0.2px;
@@ -648,7 +644,7 @@
 
 .ps-footer-subtext {
   font-size: 0.72rem;
-  color: rgba(180, 210, 190, 0.75);
+  color: #2d3d2d;
   text-align: center;
   margin: 0;
 }

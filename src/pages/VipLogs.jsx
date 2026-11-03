@@ -4,6 +4,18 @@ import { supabase } from '../supabaseClient';
 import * as XLSX from 'xlsx';
 import './Logs.css';
 
+
+const formatTime = (t) => {
+  if (!t) return null;
+  if (/am|pm/i.test(t)) return t;
+  const parts = t.split(':');
+  if (parts.length < 2) return t;
+  let h = parseInt(parts[0], 10);
+  const m = parts[1].padStart(2, '0');
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${m} ${ampm}`;
+};
 const parseVipPurpose = (purposeStr) => {
   const info = {
     passengers: '1',
@@ -218,8 +230,8 @@ export default function VipLogs() {
         const vipInfo = parseVipPurpose(log.purpose);
         return {
           Date: formatDateDisplay(log.date),
-          'Time In': log.time_in,
-          'Time Out': log.time_out || 'Active',
+          'Time In': formatTime(log.time_in),
+          'Time Out': formatTime(log.time_out) || 'Active',
           Duration: log.time_out ? calculateDuration(log.time_in, log.time_out) : '-',
           Name: log.name,
           Type: 'VIP',
@@ -235,8 +247,8 @@ export default function VipLogs() {
       } else {
         return {
           Date: formatDateDisplay(log.date),
-          'Time In': log.time_in,
-          'Time Out': log.time_out || 'Active',
+          'Time In': formatTime(log.time_in),
+          'Time Out': formatTime(log.time_out) || 'Active',
           Duration: log.time_out ? calculateDuration(log.time_in, log.time_out) : '-',
           Name: log.name,
           Type: 'Regular',
@@ -388,8 +400,8 @@ export default function VipLogs() {
                     return (
                       <tr key={`vip-${log.logs_id}`}>
                         <td>{formatDateDisplay(log.date)}</td>
-                        <td>{log.time_in}</td>
-                        <td>{log.time_out || 'Active'}</td>
+                        <td>{formatTime(log.time_in)}</td>
+                        <td>{formatTime(log.time_out) || 'Active'}</td>
                         <td>{log.time_out ? calculateDuration(log.time_in, log.time_out) : '-'}</td>
                         <td>{log.name}</td>
                         <td>{vipInfo.plate}</td>

@@ -4,6 +4,20 @@ import Header from '../components/Header';
 import { supabase } from '../supabaseClient';
 import './Dashboard.css';
 
+
+const formatTime = (t) => {
+  if (!t) return null;
+  // Already in 12hr format (contains AM/PM)
+  if (/am|pm/i.test(t)) return t;
+  // Parse HH:MM or HH:MM:SS
+  const parts = t.split(':');
+  if (parts.length < 2) return t;
+  let h = parseInt(parts[0], 10);
+  const m = parts[1].padStart(2, '0');
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${m} ${ampm}`;
+};
 export default function Dashboard() {
   const navigate = useNavigate();
   const [logs, setLogs] = useState([]);
@@ -174,7 +188,7 @@ export default function Dashboard() {
             <h2 className="dashboard-brand-title">VisiTrack</h2>
             <img src="/visitrak-badge.png" alt="VisiTrack Badge" className="dashboard-brand-badge" />
           </div>
-        </div>
+        </div>y
 
         {/* TOP SECTION: stat cards (left) + VIP Logs big table (right) */}
         <div className="dashboard-top-section">
@@ -319,9 +333,9 @@ export default function Dashboard() {
                     ) : recentLogs.map((log) => (
                       <tr key={`log-${log.logs_id}`}>
                         <td>{formatDateDisplay(log.date)}</td>
-                        <td>{log.time_in}</td>
+                        <td>{formatTime(log.time_in)}</td>
                         <td className={log.time_out ? '' : 'time-out-active'}>
-                          {log.time_out || 'Active'}
+                          {formatTime(log.time_out) || 'Active'}
                         </td>
                         <td>{log.name}</td>
                         <td>{log.destination}</td>
@@ -368,7 +382,7 @@ export default function Dashboard() {
                         <td>{formatDateDisplay(visitor.date)}</td>
                         <td>{visitor.name}</td>
                         <td>{visitor.destination}</td>
-                        <td>{visitor.time_in}</td>
+                        <td>{formatTime(visitor.time_in)}</td>
                         <td>{visitor.gate_in || '—'}</td>
                       </tr>
                     ))}
