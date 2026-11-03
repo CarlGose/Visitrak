@@ -188,7 +188,7 @@ export default function Dashboard() {
             <h2 className="dashboard-brand-title">VisiTrack</h2>
             <img src="/visitrak-badge.png" alt="VisiTrack Badge" className="dashboard-brand-badge" />
           </div>
-        </div>y
+        </div>
 
         {/* TOP SECTION: stat cards (left) + VIP Logs big table (right) */}
         <div className="dashboard-top-section">
