@@ -194,6 +194,32 @@ export default function Manage() {
     const { error } = await supabase.from('guards').delete().eq('guard_id', id);
     if (error) alert('Error deleting guard: ' + error.message);
   };
+  // -- Format remaining session time --
+  const getSessionInfo = (guard) => {
+    if (!guard.is_online || !guard.login_time) return null;
+    const elapsed = Date.now() - guard.login_time;
+    const remaining = 24 * 60 * 60 * 1000 - elapsed;
+    if (remaining <= 0) return { expired: true, label: 'Expired' };
+    const hrs = Math.floor(remaining / (60 * 60 * 1000));
+    const mins = Math.floor((remaining % (60 * 60 * 1000)) / 60000);
+    return { expired: false, label: `${hrs}h ${mins}m left` };
+  };
+
+  // -- Force logout a guard --
+  const handleForceLogout = async (guard) => {
+    if (!window.confirm(`Force logout ${guard.name}? Their session will end immediately.`)) return;
+    await supabase
+      .from('guards')
+      .update({ is_online: false, gate: null, login_time: null })
+      .eq('guard_id', guard.guard_id);
+    // Broadcast so if their tab is open it logs them out too
+    try {
+      const ch = new BroadcastChannel('visitrak_auth');
+      ch.postMessage({ type: 'LOGOUT', role: 'guard' });
+      ch.close();
+    } catch (e) {}
+  };
+
 
   return (
     <div className="manage-page">

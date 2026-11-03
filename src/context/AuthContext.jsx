@@ -201,7 +201,7 @@ export function AuthProvider({ children }) {
       const todayISO = new Date().toISOString().split('T')[0];
       await supabase
         .from('guards')
-        .update({ last_login: todayISO, is_online: true, gate: gate || null })
+        .update({ last_login: todayISO, is_online: true, gate: gate || null, login_time: Date.now() })
         .eq('guard_id', data.guard_id);
 
       let photoSignedUrl = null;
