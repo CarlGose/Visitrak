@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import QRCode from 'react-qr-code';
 import { Link } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
+import ModernQRCode from '../components/ModernQRCode';
 import './user-form.css';
 
 const destGroups = [
@@ -957,23 +957,54 @@ const UserForm = () => {
     const downloadQR = () => {
         const svg = document.getElementById("QRCode_SVG");
         if (!svg) return;
+
+        const exportSize = 960;
+        const padding = 32;
+        const qrDrawSize = exportSize - padding * 2;
         const svgData = new XMLSerializer().serializeToString(svg);
         const canvas = document.createElement("canvas");
+        canvas.width = exportSize;
+        canvas.height = exportSize;
         const ctx = canvas.getContext("2d");
-        const img = new Image();
-        img.onload = () => {
-            canvas.width = img.width;
-            canvas.height = img.height;
-            ctx.fillStyle = "white";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0);
+
+        const triggerDownload = () => {
             const pngFile = canvas.toDataURL("image/png");
             const downloadLink = document.createElement("a");
             downloadLink.download = `VisiTrack_QR_${formData.name.replace(/\s+/g, '_')}.png`;
-            downloadLink.href = `${pngFile}`;
+            downloadLink.href = pngFile;
             downloadLink.click();
         };
-        img.src = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svgData)))}`;
+
+        const qrImg = new Image();
+        qrImg.onload = () => {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, exportSize, exportSize);
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(qrImg, padding, padding, qrDrawSize, qrDrawSize);
+
+            const vbWidth = svg.viewBox?.baseVal?.width || 0;
+            const moduleCount = vbWidth > 6 ? vbWidth - 6 : vbWidth;
+            const logoRatio = vbWidth > 0 ? (moduleCount / vbWidth) * 0.2 : 0.19;
+            const logoDiameter = qrDrawSize * logoRatio;
+            const cx = exportSize / 2;
+            const cy = exportSize / 2;
+
+            const logoImg = new Image();
+            logoImg.onload = () => {
+                ctx.imageSmoothingEnabled = true;
+                ctx.drawImage(
+                    logoImg,
+                    cx - logoDiameter / 2,
+                    cy - logoDiameter / 2,
+                    logoDiameter,
+                    logoDiameter
+                );
+                triggerDownload();
+            };
+            logoImg.onerror = triggerDownload;
+            logoImg.src = "/visitrak-badge.png";
+        };
+        qrImg.src = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svgData)))}`;
     };
 
     return (
@@ -1008,16 +1039,20 @@ const UserForm = () => {
                             Currently Timed In
                         </div>
                     )}
-                    <div className="qr-code-box" style={{ marginBottom: '15px', position: 'relative' }}>
-                        <QRCode
-                            id="QRCode_SVG"
-                            value={qrValue}
-                            size={220}
-                            bgColor="#ffffff"
-                            fgColor={isExpired ? "#e0e0e0" : "#000000"}
-                            level="Q"
-                            style={{ opacity: isExpired ? 0.3 : 1 }}
-                        />
+                    <div className="qr-code-box">
+                        <div className={`qr-code-frame ${isExpired ? 'is-expired' : ''}`}>
+                            <ModernQRCode
+                                id="QRCode_SVG"
+                                value={qrValue}
+                                size={240}
+                                level="M"
+                                bgColor="#ffffff"
+                                fgColor="#000000"
+                                logoSrc="/visitrak-badge.png"
+                                isDisabled={isExpired}
+                                style={{ opacity: isExpired ? 0.3 : 1 }}
+                            />
+                        </div>
                         {isExpired && (
                             <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%) rotate(-15deg)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#d9534f', fontSize: '2.5rem', fontWeight: '900', letterSpacing: '4px', textShadow: '2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff', zIndex: 10, border: '6px solid #d9534f', borderRadius: '12px', padding: '10px', background: 'rgba(255,255,255,0.7)', pointerEvents: 'none' }}>
                                 EXPIRED

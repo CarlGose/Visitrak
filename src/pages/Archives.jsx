@@ -347,16 +347,16 @@ export default function Archives() {
                 ) : (
                   <tr>
                     <th>DATE</th>
-                    <th>TIME-IN</th>
-                    <th>GATE-IN</th>
-                    <th>TIME-OUT</th>
-                    <th>GATE-OUT</th>
-                    <th>DURATION</th>
                     <th>NAME</th>
                     <th>ADDRESS</th>
                     <th>DESTINATION</th>
                     <th>PURPOSE</th>
                     <th>VALID ID</th>
+                    <th>TIME-IN</th>
+                    <th>GATE-IN</th>
+                    <th>TIME-OUT</th>
+                    <th>GATE-OUT</th>
+                    <th>DURATION</th>
                   </tr>
                 )}
               </thead>
@@ -380,13 +380,6 @@ export default function Archives() {
                       ) : (
                         <>
                           <td>{formatDateDisplay(log.date)}</td>
-                          <td>{formatTime(log.time_in)}</td>
-                          <td>{log.gate_in || '—'}</td>
-                          <td className={log.time_out ? '' : 'time-out-active'}>
-                            {formatTime(log.time_out) || 'Active'}
-                          </td>
-                          <td>{log.gate_out || '—'}</td>
-                          <td>{log.time_out ? calculateDuration(log.time_in, log.time_out) : '-'}</td>
                           <td>{log.name}</td>
                           <td>{log.address}</td>
                           <td>{log.destination}</td>
@@ -403,6 +396,18 @@ export default function Archives() {
                               </div>
                             ) : '—'}
                           </td>
+                          <td>
+                            <div className="time-in-cell">
+                              <span>{formatTime(log.time_in)}</span>
+                              {!log.time_out && (
+                                <span className="time-in-active-badge">Active</span>
+                              )}
+                            </div>
+                          </td>
+                          <td>{log.gate_in || '—'}</td>
+                          <td>{formatTime(log.time_out) || '—'}</td>
+                          <td>{log.gate_out || '—'}</td>
+                          <td>{log.time_out ? calculateDuration(log.time_in, log.time_out) : '-'}</td>
                         </>
                       )}
                     </tr>

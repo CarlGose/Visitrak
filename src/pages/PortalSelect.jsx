@@ -44,16 +44,8 @@ export default function PortalSelect() {
 
   return (
     <div className="ps-page">
-      {/* Animated Background Layers */}
-      <div className="ps-bg-container" aria-hidden="true">
-        <div className="ps-bg-image" />
-        <div className="ps-bg-gradient-overlay" />
-        <div className="ps-bg-vignette" />
-        <div className="ps-orb ps-orb--1" />
-        <div className="ps-orb ps-orb--2" />
-        <div className="ps-orb ps-orb--3" />
-        <div className="ps-light-shimmer" />
-      </div>
+      {/* Gradient Background Layer */}
+      <div className="ps-bg-container" aria-hidden="true" />
 
       {/* Top Status Bar */}
       <nav className="ps-nav-bar">

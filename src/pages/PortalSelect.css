@@ -9,6 +9,7 @@
 .ps-page {
   min-height: 100vh;
   width: 100%;
+  background: linear-gradient(135deg, #5D866C 0%, #E6D8C3 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -21,151 +22,16 @@
   box-sizing: border-box;
 }
 
-/* ── Animated Background Layers ──────────────────────────── */
+/* ── Gradient Background Layer ───────────────────────────── */
 .ps-bg-container {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
+  background: linear-gradient(135deg, #5D866C 0%, #E6D8C3 100%);
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-}
-
-/* Background image with slow cinematic Ken Burns pan & zoom */
-.ps-bg-image {
-  position: absolute;
-  top: -6%;
-  left: -6%;
-  width: 112%;
-  height: 112%;
-  background-image: url('/bg.jpg');
-  background-size: cover;
-  background-position: center 38%;
-  background-repeat: no-repeat;
-  filter: saturate(1.15) contrast(1.05) brightness(0.95);
-  animation: psBgKenBurns 32s ease-in-out infinite alternate;
-  transform-origin: center center;
-  will-change: transform;
-}
-
-@keyframes psBgKenBurns {
-  0% {
-    transform: scale(1) translate(0%, 0%);
-  }
-  50% {
-    transform: scale(1.08) translate(-1.8%, -1.2%);
-  }
-  100% {
-    transform: scale(1.04) translate(1.2%, 1%);
-  }
-}
-
-/* Deep emerald and warm golden university atmosphere overlay */
-.ps-bg-gradient-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    140deg,
-    rgba(14, 38, 26, 0.76) 0%,
-    rgba(22, 48, 34, 0.62) 35%,
-    rgba(40, 34, 12, 0.65) 70%,
-    rgba(16, 32, 22, 0.82) 100%
-  );
-  backdrop-filter: blur(2.5px);
-  -webkit-backdrop-filter: blur(2.5px);
-  animation: psOverlayPulse 14s ease-in-out infinite alternate;
-}
-
-@keyframes psOverlayPulse {
-  0% { opacity: 0.94; }
-  100% { opacity: 1; }
-}
-
-/* Radial vignette to focus center card */
-.ps-bg-vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at 50% 45%,
-    transparent 35%,
-    rgba(10, 24, 16, 0.5) 75%,
-    rgba(6, 16, 10, 0.82) 100%
-  );
-}
-
-/* Ambient glowing orbs */
-.ps-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(85px);
-  pointer-events: none;
-  opacity: 0.45;
-  mix-blend-mode: screen;
-}
-
-.ps-orb--1 {
-  width: 480px;
-  height: 480px;
-  background: radial-gradient(circle, rgba(46, 139, 87, 0.8) 0%, rgba(30, 90, 60, 0) 70%);
-  top: -80px;
-  left: -80px;
-  animation: psOrbDrift1 18s ease-in-out infinite alternate;
-}
-
-.ps-orb--2 {
-  width: 420px;
-  height: 420px;
-  background: radial-gradient(circle, rgba(230, 180, 40, 0.75) 0%, rgba(200, 140, 20, 0) 70%);
-  bottom: -60px;
-  right: -60px;
-  animation: psOrbDrift2 22s ease-in-out infinite alternate;
-}
-
-.ps-orb--3 {
-  width: 320px;
-  height: 320px;
-  background: radial-gradient(circle, rgba(72, 187, 120, 0.6) 0%, transparent 70%);
-  top: 45%;
-  left: 65%;
-  animation: psOrbDrift3 25s ease-in-out infinite alternate;
-}
-
-@keyframes psOrbDrift1 {
-  0%   { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(60px, 40px) scale(1.15); }
-}
-
-@keyframes psOrbDrift2 {
-  0%   { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(-50px, -45px) scale(1.18); }
-}
-
-@keyframes psOrbDrift3 {
-  0%   { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(-40px, 30px) scale(1.22); }
-}
-
-/* Diagonal subtle light shimmer */
-.ps-light-shimmer {
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(
-    60deg,
-    transparent 42%,
-    rgba(255, 235, 170, 0.08) 50%,
-    transparent 58%
-  );
-  animation: psShimmerPass 16s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes psShimmerPass {
-  0% { transform: translateY(-30%) rotate(0deg); }
-  100% { transform: translateY(30%) rotate(0deg); }
 }
 
 /* ── Top Status Bar ──────────────────────────────────────── */
@@ -242,11 +108,11 @@
   width: 100%;
   max-width: 580px;
   padding: 38px 36px 32px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.35);
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   border-radius: 36px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   box-shadow:
     0 24px 60px rgba(7, 20, 14, 0.35),
     0 4px 16px rgba(0, 0, 0, 0.08),
@@ -566,7 +432,7 @@
 
 .ps-card-desc {
   font-size: 0.92rem;
-  color: rgba(220, 235, 225, 0.88);
+  color: #2d3a2d;
   font-weight: 400;
   line-height: 1.45;
 }

@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { 
-  LayoutDashboard, 
-  ClipboardList, 
-  Star, 
-  Users, 
-  Shield, 
-  Archive, 
-  Menu, 
-  X, 
-  Sun, 
+import {
+  LayoutDashboard,
+  ClipboardList,
+  Star,
+  Users,
+  Shield,
+  Archive,
+  Menu,
+  X,
+  Sun,
   Moon,
   ChevronsLeft,
   ChevronsRight,
@@ -27,7 +27,7 @@ export default function Header() {
     return name || 'Admin';
   };
   const [adminName, setAdminName] = useState(getDisplayName(user?.name));
-  
+
   // Dark mode state
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem('theme') === 'dark';
@@ -98,8 +98,8 @@ export default function Header() {
   return (
     <>
       {/* Mobile Toggle Button */}
-      <button 
-        className="mobile-menu-toggle" 
+      <button
+        className="mobile-menu-toggle"
         onClick={() => setIsMobileOpen(!isMobileOpen)}
         aria-label="Toggle navigation menu"
         title="Toggle menu"
@@ -122,9 +122,9 @@ export default function Header() {
           </div>
 
           <nav className="sidebar-nav" aria-label="Main navigation">
-            <NavLink 
-              id="nav-dashboard" 
-              to="/dashboard" 
+            <NavLink
+              id="nav-dashboard"
+              to="/dashboard"
               className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
               onClick={() => setIsMobileOpen(false)}
               title="Dashboard"
@@ -132,9 +132,9 @@ export default function Header() {
               <LayoutDashboard size={20} />
               <span className="sidebar-text">Dashboard</span>
             </NavLink>
-            <NavLink 
-              id="nav-logs" 
-              to="/logs" 
+            <NavLink
+              id="nav-logs"
+              to="/logs"
               className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
               onClick={() => setIsMobileOpen(false)}
               title="Logs"
@@ -142,9 +142,9 @@ export default function Header() {
               <ClipboardList size={20} />
               <span className="sidebar-text">Logs</span>
             </NavLink>
-            <NavLink 
-              id="nav-vip-logs" 
-              to="/vip-logs" 
+            <NavLink
+              id="nav-vip-logs"
+              to="/vip-logs"
               className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
               onClick={() => setIsMobileOpen(false)}
               title="VIP Logs"
@@ -152,9 +152,9 @@ export default function Header() {
               <Star size={20} />
               <span className="sidebar-text">VIP Logs</span>
             </NavLink>
-            <NavLink 
-              id="nav-vip-queue" 
-              to="/vip-queue" 
+            <NavLink
+              id="nav-vip-queue"
+              to="/vip-queue"
               className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
               onClick={() => setIsMobileOpen(false)}
               title="VIP Queue"
@@ -162,9 +162,9 @@ export default function Header() {
               <Users size={20} />
               <span className="sidebar-text">VIP Queue</span>
             </NavLink>
-            <NavLink 
-              id="nav-archives" 
-              to="/archives" 
+            <NavLink
+              id="nav-archives"
+              to="/archives"
               className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
               onClick={() => setIsMobileOpen(false)}
               title="Archives"
@@ -172,22 +172,22 @@ export default function Header() {
               <Archive size={20} />
               <span className="sidebar-text">Archives</span>
             </NavLink>
-            <NavLink 
-              id="nav-manage" 
-              to="/manage" 
+            <NavLink
+              id="nav-manage"
+              to="/manage"
               className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
               onClick={() => setIsMobileOpen(false)}
               title="Deploy Guards"
             >
               <Shield size={20} />
-              <span className="sidebar-text">Deploy Guards</span>
+              <span className="sidebar-text">Guards</span>
             </NavLink>
           </nav>
         </div>
 
         <div className="sidebar-bottom">
           {/* Collapse / Expand toggle */}
-          <button 
+          <button
             className="sidebar-collapse-btn"
             onClick={toggleCollapse}
             title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -198,8 +198,8 @@ export default function Header() {
           </button>
 
           <div className="sidebar-controls">
-            <button 
-              className="theme-toggle-btn" 
+            <button
+              className="theme-toggle-btn"
               onClick={toggleDarkMode}
               title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
               aria-label="Toggle theme"
@@ -216,7 +216,7 @@ export default function Header() {
               <span className="sidebar-user-role">{user?.role || 'admin'}</span>
             </div>
           </div>
-          
+
           <button id="logout-btn" className="sidebar-logout" onClick={handleLogout} title="Logout" aria-label="Logout">
             <LogOut size={20} />
             <span className="logout-text sidebar-text">Logout</span>

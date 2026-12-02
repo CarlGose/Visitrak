@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Users, UserCheck, ShieldCheck, ShieldUser } from 'lucide-react';
 import Header from '../components/Header';
 import { supabase } from '../supabaseClient';
 import './Dashboard.css';
@@ -21,7 +22,6 @@ const formatTime = (t) => {
 export default function Dashboard() {
   const navigate = useNavigate();
   const [logs, setLogs] = useState([]);
-  const [activeLogs, setActiveLogs] = useState([]);
   const [totalGuards, setTotalGuards] = useState(0);
   const [activeGuardsToday, setActiveGuardsToday] = useState(0);
   const [activeGuards, setActiveGuards] = useState([]);
@@ -86,9 +86,6 @@ export default function Dashboard() {
 
     if (allLogs) {
       setLogs(allLogs);
-      // Currently In-Campus: only today's active visitors
-      const todayActive = allLogs.filter(L => L.is_active && normalizeDate(L.date) === isoDate);
-      setActiveLogs(todayActive);
     }
 
     // Fetch guards data for analytics
@@ -181,7 +178,7 @@ export default function Dashboard() {
       <main className="dashboard-content">
         <div className="dashboard-header">
           <div>
-            <h1>Dashboard <span className="live-badge"><span className="live-dot"></span>Live</span></h1>
+            <h1>Dashboard</h1>
             <p>Monitor and manage campus visitors</p>
           </div>
           <div className="dashboard-brand">
@@ -195,41 +192,25 @@ export default function Dashboard() {
           <div className="dashboard-stats">
             <div className="stat-card-row">
               <div className="stat-card blue">
-                <svg className="card-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0369a1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
+                <Users className="card-icon" size={48} color="#0369a1" strokeWidth={2} />
                 <h3>Total Visitors This Month</h3>
                 <div className="stat-value">{totalVisitorsThisMonth}</div>
                 <div className="stat-date">{monthYear}</div>
               </div>
               <div className="stat-card yellow">
-                <svg className="card-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#b45309" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
+                <UserCheck className="card-icon" size={48} color="#b45309" strokeWidth={2} />
                 <h3>Today's Visitors</h3>
                 <div className="stat-value">{todaysVisitors}</div>
                 <div className="stat-date">{todaysDateFormatted}</div>
               </div>
               <div className="stat-card" style={{ background: 'linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)', border: '1px solid #bbf7d0' }}>
-                <svg className="card-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                  <circle cx="12" cy="11" r="3"></circle>
-                </svg>
-                <h3 style={{ color: '#166534' }}>Active Guards Today</h3>
+                <ShieldCheck className="card-icon" size={48} color="#166534" strokeWidth={2} />
+                <h3 style={{ color: '#166534' }}>Guards On Duty</h3>
                 <div className="stat-value" style={{ color: '#14532d' }}>{activeGuardsToday}</div>
                 <div className="stat-date" style={{ color: '#166534' }}>{todaysDateFormatted}</div>
               </div>
               <div className="stat-card" style={{ background: 'linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%)', border: '1px solid #e9d5ff' }}>
-                <svg className="card-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6b21a8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
+                <ShieldUser className="card-icon" size={48} color="#6b21a8" strokeWidth={2} />
                 <h3 style={{ color: '#6b21a8' }}>Total Guards</h3>
                 <div className="stat-value" style={{ color: '#581c87' }}>{totalGuards}</div>
                 <div className="stat-date" style={{ color: '#6b21a8' }}>Overall</div>
@@ -244,7 +225,7 @@ export default function Dashboard() {
         <div className="active-guard-section">
           <div className="active-guard-header">
             <div className="active-guard-title-area">
-              <span className="live-badge" style={{ fontSize: '0.65rem' }}><span className="live-dot"></span>Live</span>
+
               <h2 className="active-guard-title">Guards On Duty</h2>
             </div>
             <span className="active-guard-count">
@@ -292,7 +273,7 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* BOTTOM SECTION: Visitor Logs (left) + Currently In-Campus (right, small) */}
+        {/* BOTTOM SECTION: Visitor Logs */}
         <div className="dashboard-logs-row">
           <div className="dashboard-logs-section">
             <div className="logs-header">
@@ -333,57 +314,18 @@ export default function Dashboard() {
                     ) : recentLogs.map((log) => (
                       <tr key={`log-${log.logs_id}`}>
                         <td>{formatDateDisplay(log.date)}</td>
-                        <td>{formatTime(log.time_in)}</td>
-                        <td className={log.time_out ? '' : 'time-out-active'}>
-                          {formatTime(log.time_out) || 'Active'}
+                        <td>
+                          <div className="time-in-cell">
+                            <span>{formatTime(log.time_in)}</span>
+                            {!log.time_out && (
+                              <span className="time-in-active-badge">Active</span>
+                            )}
+                          </div>
                         </td>
+                        <td>{formatTime(log.time_out) || '—'}</td>
                         <td>{log.name}</td>
                         <td>{log.destination}</td>
                         <td>{log.gate_in || '—'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          {/* Currently In-Campus — small section (bottom-right) */}
-          <div className="dashboard-logs-section">
-            <div className="logs-header">
-              <div className="logs-title-area">
-                <div className="logs-date-indicator">
-                  <span className="logs-today">Today</span>
-                  <span className="logs-date">{todaysDateFormatted}</span>
-                </div>
-                <h2>Entry Status</h2>
-              </div>
-            </div>
-
-            <div className="table-container logs-table-container">
-              <div style={{ overflowX: 'auto' }}>
-                <table className="data-table logs-table">
-                  <thead>
-                    <tr>
-                      <th>DATE</th>
-                      <th>NAME</th>
-                      <th>DESTINATION</th>
-                      <th>TIME-IN</th>
-                      <th>GATE IN</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {loading ? (
-                      <tr><td colSpan="5" style={{ textAlign: 'center' }}>Loading...</td></tr>
-                    ) : activeLogs.length === 0 ? (
-                      <tr><td colSpan="5" style={{ textAlign: 'center' }}>No one in campus</td></tr>
-                    ) : activeLogs.map((visitor) => (
-                      <tr key={`incampus-log-${visitor.logs_id}`}>
-                        <td>{formatDateDisplay(visitor.date)}</td>
-                        <td>{visitor.name}</td>
-                        <td>{visitor.destination}</td>
-                        <td>{formatTime(visitor.time_in)}</td>
-                        <td>{visitor.gate_in || '—'}</td>
                       </tr>
                     ))}
                   </tbody>

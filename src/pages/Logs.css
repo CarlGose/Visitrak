@@ -326,6 +326,40 @@
   border-bottom: 1px solid #f1f5f9;
 }
 
+.time-in-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  line-height: 1.2;
+}
+
+.time-in-active-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #15803d;
+  background-color: #ecfdf5;
+  border: 1px solid rgba(22, 163, 74, 0.25);
+  padding: 2px 7px;
+  border-radius: 9999px;
+  line-height: 1.1;
+}
+
+.time-in-active-badge::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #22c55e;
+  flex-shrink: 0;
+}
+
 .time-out-active {
   color: #10b981 !important;
   font-weight: 700;
