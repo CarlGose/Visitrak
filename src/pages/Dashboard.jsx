@@ -294,7 +294,7 @@ export default function Dashboard() {
             </div>
 
             <div className="table-container logs-table-container">
-              <div style={{ overflowX: 'auto' }}>
+              <div style={{ overflowX: 'auto', borderRadius: 'inherit' }}>
                 <table className="data-table logs-table">
                   <thead>
                     <tr>
@@ -304,13 +304,14 @@ export default function Dashboard() {
                       <th>NAME</th>
                       <th>DESTINATION</th>
                       <th>GATE IN</th>
+                      <th>GATE OUT</th>
                     </tr>
                   </thead>
                   <tbody>
                     {loading ? (
-                      <tr><td colSpan="6" style={{ textAlign: 'center' }}>Loading...</td></tr>
+                      <tr><td colSpan="7" style={{ textAlign: 'center' }}>Loading...</td></tr>
                     ) : recentLogs.length === 0 ? (
-                      <tr><td colSpan="6" style={{ textAlign: 'center' }}>No visitors today</td></tr>
+                      <tr><td colSpan="7" style={{ textAlign: 'center' }}>No visitors today</td></tr>
                     ) : recentLogs.map((log) => (
                       <tr key={`log-${log.logs_id}`}>
                         <td>{formatDateDisplay(log.date)}</td>
@@ -326,6 +327,7 @@ export default function Dashboard() {
                         <td>{log.name}</td>
                         <td>{log.destination}</td>
                         <td>{log.gate_in || '—'}</td>
+                        <td>{log.gate_out || '—'}</td>
                       </tr>
                     ))}
                   </tbody>

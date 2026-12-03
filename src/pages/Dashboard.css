@@ -321,6 +321,11 @@
   transition: box-shadow 0.3s ease, transform 0.3s ease;
 }
 
+/* logs table expands to show all rows */
+.logs-table-container.table-container {
+  overflow: visible;
+}
+
 .table-container:hover {
   box-shadow: 0 16px 40px rgba(31, 38, 135, 0.15), inset 0 1px 0 rgba(255, 255, 255, 1);
   transform: translateY(-3px);
@@ -501,6 +506,8 @@
   box-shadow: none;
   border: 1px solid rgba(255, 255, 255, 0.5);
   background: rgba(255, 255, 255, 0.5);
+  max-height: none;
+  overflow: visible;
 }
 
 .logs-table th {
