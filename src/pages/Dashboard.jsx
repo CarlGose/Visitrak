@@ -299,11 +299,11 @@ export default function Dashboard() {
                   <thead>
                     <tr>
                       <th>DATE</th>
-                      <th>TIME-IN</th>
-                      <th>TIME-OUT</th>
                       <th>NAME</th>
                       <th>DESTINATION</th>
+                      <th>TIME-IN</th>
                       <th>GATE IN</th>
+                      <th>TIME-OUT</th>
                       <th>GATE OUT</th>
                     </tr>
                   </thead>
@@ -315,6 +315,8 @@ export default function Dashboard() {
                     ) : recentLogs.map((log) => (
                       <tr key={`log-${log.logs_id}`}>
                         <td>{formatDateDisplay(log.date)}</td>
+                        <td>{log.name}</td>
+                        <td>{log.destination}</td>
                         <td>
                           <div className="time-in-cell">
                             <span>{formatTime(log.time_in)}</span>
@@ -323,10 +325,8 @@ export default function Dashboard() {
                             )}
                           </div>
                         </td>
-                        <td>{formatTime(log.time_out) || '—'}</td>
-                        <td>{log.name}</td>
-                        <td>{log.destination}</td>
                         <td>{log.gate_in || '—'}</td>
+                        <td>{formatTime(log.time_out) || '—'}</td>
                         <td>{log.gate_out || '—'}</td>
                       </tr>
                     ))}
