@@ -58,19 +58,27 @@ export default function VipQueue() {
     return `${y}-${m}-${d}`;
   };
 
+  const getLocalISO = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
   const handleAddVip = async (e) => {
     e.preventDefault();
-    if (!form.name || !form.plate || !form.personToVisit || !form.date || !form.carModel || !form.carColor || !form.contactPerson) return;
+    if (!form.name.trim() || !form.plate.trim()) return;
     setSubmitting(true);
 
     const { error } = await supabase.from('vip_queue').insert([{
-      name: form.name,
-      plate: form.plate,
-      person_to_visit: form.personToVisit,
-      date: form.date,
-      car_model: form.carModel,
-      car_color: form.carColor,
-      contact_person: form.contactPerson,
+      name: form.name.trim(),
+      plate: form.plate.trim(),
+      person_to_visit: form.personToVisit.trim(),
+      date: form.date || getLocalISO(),
+      car_model: form.carModel.trim(),
+      car_color: form.carColor.trim(),
+      contact_person: form.contactPerson.trim(),
       added_by: user?.name || 'Admin',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })
     }]);
@@ -276,15 +284,14 @@ export default function VipQueue() {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#78350f', marginBottom: '5px' }}>
-                    Make & Model <span style={{ color: '#dc2626' }}>*</span>
+                    Make & Model
                   </label>
                   <input
                     id="admin-vip-car-model"
                     type="text"
-                    placeholder="e.g. Toyota Vios"
+                    placeholder="e.g. Toyota Vios (Optional)"
                     value={form.carModel}
                     onChange={set('carModel')}
-                    required
                     style={{
                       width: '100%', padding: '10px 14px', borderRadius: '8px',
                       border: '1.5px solid #e5d5a0', fontSize: '0.92rem',
@@ -296,15 +303,14 @@ export default function VipQueue() {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#78350f', marginBottom: '5px' }}>
-                    Color <span style={{ color: '#dc2626' }}>*</span>
+                    Color
                   </label>
                   <input
                     id="admin-vip-car-color"
                     type="text"
-                    placeholder="e.g. Black"
+                    placeholder="e.g. Black (Optional)"
                     value={form.carColor}
                     onChange={set('carColor')}
-                    required
                     style={{
                       width: '100%', padding: '10px 14px', borderRadius: '8px',
                       border: '1.5px solid #e5d5a0', fontSize: '0.92rem',
@@ -316,15 +322,14 @@ export default function VipQueue() {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#78350f', marginBottom: '5px' }}>
-                    Contact Number <span style={{ color: '#dc2626' }}>*</span>
+                    Contact Number
                   </label>
                   <input
                     id="admin-vip-contact"
                     type="text"
-                    placeholder="e.g. 09123456789"
+                    placeholder="e.g. 09123456789 (Optional)"
                     value={form.contactPerson}
                     onChange={set('contactPerson')}
-                    required
                     style={{
                       width: '100%', padding: '10px 14px', borderRadius: '8px',
                       border: '1.5px solid #e5d5a0', fontSize: '0.92rem',
@@ -336,15 +341,14 @@ export default function VipQueue() {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#78350f', marginBottom: '5px' }}>
-                    Person to Visit <span style={{ color: '#dc2626' }}>*</span>
+                    Person to Visit
                   </label>
                   <input
                     id="admin-vip-person"
                     type="text"
-                    placeholder="Whom they are visiting"
+                    placeholder="Whom they are visiting (Optional)"
                     value={form.personToVisit}
                     onChange={set('personToVisit')}
-                    required
                     style={{
                       width: '100%', padding: '10px 14px', borderRadius: '8px',
                       border: '1.5px solid #e5d5a0', fontSize: '0.92rem',
@@ -356,14 +360,13 @@ export default function VipQueue() {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', color: '#78350f', marginBottom: '5px' }}>
-                    Date <span style={{ color: '#dc2626' }}>*</span>
+                    Date
                   </label>
                   <input
                     id="admin-vip-date"
                     type="date"
                     value={form.date}
                     onChange={set('date')}
-                    required
                     style={{
                       width: '100%', padding: '10px 14px', borderRadius: '8px',
                       border: '1.5px solid #e5d5a0', fontSize: '0.92rem',
@@ -404,16 +407,16 @@ export default function VipQueue() {
             <table className="logs-data-table">
               <thead>
                 <tr>
-                  <th>DATE</th>
-                  <th>NAME</th>
-                  <th>PLATE NO.</th>
-                  <th>VEHICLE</th>
-                  <th>COLOR</th>
-                  <th>PASSENGERS</th>
-                  <th>CONTACT NO.</th>
-                  <th>PERSON TO VISIT</th>
-                  <th>ADDED BY</th>
-                  <th style={{ width: '80px', textAlign: 'center' }}>ACTION</th>
+                  <th>Date</th>
+                  <th>Name</th>
+                  <th>Plate No.</th>
+                  <th>Vehicle</th>
+                  <th>Color</th>
+                  <th>Passengers</th>
+                  <th>Contact No.</th>
+                  <th>Person to Visit</th>
+                  <th>Added By</th>
+                  <th style={{ width: '80px', textAlign: 'center' }}>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -424,15 +427,15 @@ export default function VipQueue() {
                 ) : filteredQueueLogs.length > 0 ? (
                   filteredQueueLogs.map((log) => (
                     <tr key={`queue-${log.vip_id}`}>
-                      <td>{log.date}</td>
+                      <td>{log.date || '—'}</td>
                       <td>{log.name}</td>
                       <td>{log.plate || '—'}</td>
                       <td>{log.car_model || '—'}</td>
                       <td>{log.car_color || '—'}</td>
                       <td>{log.passengers_count || '1'}</td>
                       <td>{log.contact_person || '—'}</td>
-                      <td>{log.person_to_visit}</td>
-                      <td>{log.added_by}</td>
+                      <td>{log.person_to_visit || '—'}</td>
+                      <td>{log.added_by || '—'}</td>
                       <td style={{ textAlign: 'center' }}>
                         <button
                           onClick={() => handleDelete(log.vip_id)}

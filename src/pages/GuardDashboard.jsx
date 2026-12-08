@@ -80,6 +80,248 @@ const formatTime = (t) => {
   h = h % 12 || 12;
   return `${h}:${m} ${ampm}`;
 };
+const GATE_OPTIONS = ['Main Gate', 'South Gate', 'Elementary Gate', 'Gate 6 Admin'];
+
+const getLocalISO = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+const buildVipPurpose = ({ passengers = '1', carModel = '', carColor = '', plate = '', contact = '' }) => {
+  const cleanModel = (carModel || '').trim();
+  const cleanColor = (carColor || '').trim();
+  const cleanPlate = (plate || '').trim();
+  const cleanContact = (contact || '').trim();
+
+  let vehicleStr = '—';
+  if (cleanModel && cleanColor) {
+    vehicleStr = `${cleanModel} (${cleanColor})`;
+  } else if (cleanModel) {
+    vehicleStr = cleanModel;
+  } else if (cleanColor) {
+    vehicleStr = `— (${cleanColor})`;
+  }
+
+  return `VIP | Passengers: ${passengers || 1} | Vehicle: ${vehicleStr} | Plate: ${cleanPlate || '—'} | Contact: ${cleanContact || '—'}`;
+};
+
+function VipArrivalDetailsModal({ vip, onCancel, onConfirm }) {
+  const [form, setForm] = useState({
+    plate: vip?.plate || '',
+    carModel: vip?.car_model || '',
+    carColor: vip?.car_color || '',
+    contactPerson: vip?.contact_person || '',
+    personToVisit: vip?.person_to_visit || vip?.destination || '',
+    gateIn: ''
+  });
+  const [saving, setSaving] = useState(false);
+
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (
+      !form.plate.trim() ||
+      !form.carModel.trim() ||
+      !form.carColor.trim() ||
+      !form.contactPerson.trim() ||
+      !form.personToVisit.trim()
+    ) {
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await onConfirm({
+        plate: form.plate.trim(),
+        carModel: form.carModel.trim(),
+        carColor: form.carColor.trim(),
+        contactPerson: form.contactPerson.trim(),
+        personToVisit: form.personToVisit.trim(),
+        gateIn: form.gateIn || null
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      id="vip-arrival-modal"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(15, 23, 42, 0.58)',
+        backdropFilter: 'blur(6px)',
+        WebkitBackdropFilter: 'blur(6px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '18px',
+        zIndex: 10000
+      }}
+    >
+      <div
+        style={{
+          width: '100%',
+          maxWidth: '480px',
+          maxHeight: '92vh',
+          overflowY: 'auto',
+          background: '#ffffff',
+          borderRadius: '20px',
+          padding: '26px 24px',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.25)',
+          color: '#1a2820',
+          borderTop: '5px solid #eab308'
+        }}
+      >
+        <h3 style={{ margin: '0 0 4px', fontSize: '1.3rem', fontWeight: '800', color: '#1a2820' }}>
+          Complete VIP Arrival Details
+        </h3>
+        <p style={{ margin: '0 0 16px', fontSize: '0.92rem', color: '#4b5563' }}>
+          <strong>{vip?.name}</strong> has arrived. Fill out the remaining details to log arrival.
+        </p>
+
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div>
+            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', marginBottom: '4px', color: '#374151' }}>
+              Plate No. <span style={{ color: '#dc2626' }}>*</span>
+            </label>
+            <input
+              type="text"
+              value={form.plate}
+              onChange={set('plate')}
+              placeholder="Vehicle plate number"
+              required
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #d1d5db', fontSize: '0.92rem', boxSizing: 'border-box' }}
+            />
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', marginBottom: '4px', color: '#374151' }}>
+                Make & Model <span style={{ color: '#dc2626' }}>*</span>
+              </label>
+              <input
+                id="arrival-car-model"
+                type="text"
+                value={form.carModel}
+                onChange={set('carModel')}
+                placeholder="e.g. Toyota Vios"
+                required
+                style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #d1d5db', fontSize: '0.92rem', boxSizing: 'border-box' }}
+              />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', marginBottom: '4px', color: '#374151' }}>
+                Color <span style={{ color: '#dc2626' }}>*</span>
+              </label>
+              <input
+                id="arrival-car-color"
+                type="text"
+                value={form.carColor}
+                onChange={set('carColor')}
+                placeholder="e.g. Black"
+                required
+                style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #d1d5db', fontSize: '0.92rem', boxSizing: 'border-box' }}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', marginBottom: '4px', color: '#374151' }}>
+              Contact Number <span style={{ color: '#dc2626' }}>*</span>
+            </label>
+            <input
+              id="arrival-contact"
+              type="text"
+              value={form.contactPerson}
+              onChange={set('contactPerson')}
+              placeholder="e.g. 09123456789"
+              required
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #d1d5db', fontSize: '0.92rem', boxSizing: 'border-box' }}
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', marginBottom: '4px', color: '#374151' }}>
+              Person to Visit <span style={{ color: '#dc2626' }}>*</span>
+            </label>
+            <input
+              id="arrival-person"
+              type="text"
+              value={form.personToVisit}
+              onChange={set('personToVisit')}
+              placeholder="Whom they are visiting"
+              required
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #d1d5db', fontSize: '0.92rem', boxSizing: 'border-box' }}
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', marginBottom: '4px', color: '#374151' }}>
+              Entry Gate
+            </label>
+            <select
+              value={form.gateIn}
+              onChange={set('gateIn')}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #d1d5db', fontSize: '0.92rem', backgroundColor: '#fff', boxSizing: 'border-box' }}
+            >
+              <option value="">Select gate (Optional)</option>
+              {GATE_OPTIONS.map((g) => (
+                <option key={g} value={g}>{g}</option>
+              ))}
+            </select>
+          </div>
+
+          <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={saving}
+              style={{
+                flex: 1,
+                padding: '12px',
+                borderRadius: '10px',
+                border: '1px solid #d1d5db',
+                background: '#f9fafb',
+                color: '#4b5563',
+                fontWeight: '700',
+                fontSize: '0.92rem',
+                cursor: 'pointer'
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              id="arrival-confirm-btn"
+              type="submit"
+              disabled={saving}
+              style={{
+                flex: 1.4,
+                padding: '12px',
+                borderRadius: '10px',
+                border: 'none',
+                background: '#1b6348',
+                color: '#ffffff',
+                fontWeight: '700',
+                fontSize: '0.92rem',
+                cursor: saving ? 'not-allowed' : 'pointer',
+                opacity: saving ? 0.7 : 1
+              }}
+            >
+              {saving ? 'Saving...' : 'Confirm Arrival'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export default function GuardDashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -127,17 +369,17 @@ export default function GuardDashboard() {
           <span className="gd-header-brand">VisiTrack</span>
           <img src="/visitrak-badge.png" alt="VisiTrack Badge" className="gd-header-logo gd-header-logo--badge" />
         </div>
-        
+
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button 
-            className="gd-header-theme-toggle" 
+          <button
+            className="gd-header-theme-toggle"
             onClick={toggleDarkMode}
             title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
             aria-label="Toggle theme"
           >
             {darkMode ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          
+
           <button id="guard-logout-btn" className="gd-header-logout" onClick={handleLogout}>
             <PowerIcon />
             <span>Log out</span>
@@ -167,7 +409,6 @@ export default function GuardDashboard() {
           <div className="gd-profile-info">
             <p className="gd-profile-row"><span className="gd-label">Guard ID:</span> {user?.guardId || '—'}</p>
             <p className="gd-profile-row"><span className="gd-label">Name:</span> {user?.name || 'Guard'}</p>
-            <p className="gd-profile-row"><span className="gd-label">Gate:</span> {user?.gate || '—'}</p>
             <p className="gd-profile-row"><span className="gd-label">Date:</span> {todayStr}</p>
           </div>
         </div>
@@ -176,27 +417,27 @@ export default function GuardDashboard() {
         <div className="gd-menu">
           <button className="gd-menu-btn" id="gd-vip-btn" onClick={() => setActiveSection('vip')}>
             <div className="gd-btn-icon-container"><VipIcon /></div>
-            <span className="gd-btn-label">VIP/CAR</span>
+            <span className="gd-btn-label">VIP / Car</span>
             <div className="gd-btn-arrow"><ArrowRight /></div>
           </button>
           <button className="gd-menu-btn" id="gd-qr-btn" onClick={() => setActiveSection('qr')}>
             <div className="gd-btn-icon-container"><QrIcon /></div>
-            <span className="gd-btn-label">SCAN QR</span>
+            <span className="gd-btn-label">Scan QR</span>
             <div className="gd-btn-arrow"><ArrowRight /></div>
           </button>
           <button className="gd-menu-btn" id="gd-logs-btn" onClick={() => setActiveSection('logs')}>
             <div className="gd-btn-icon-container"><LogsIcon /></div>
-            <span className="gd-btn-label">VIEW LOGS</span>
+            <span className="gd-btn-label">View Logs</span>
             <div className="gd-btn-arrow"><ArrowRight /></div>
           </button>
           <button className="gd-menu-btn" id="gd-queue-btn" onClick={() => setActiveSection('vip_queue')}>
             <div className="gd-btn-icon-container"><QueueIcon /></div>
-            <span className="gd-btn-label">VIP QUEUES</span>
+            <span className="gd-btn-label">VIP Queues</span>
             <div className="gd-btn-arrow"><ArrowRight /></div>
           </button>
           <button className="gd-menu-btn" id="gd-active-btn" onClick={() => setActiveSection('active')}>
             <div className="gd-btn-icon-container"><ActiveIcon /></div>
-            <span className="gd-btn-label">ACTIVE VISITORS</span>
+            <span className="gd-btn-label">Active Visitors</span>
             <div className="gd-btn-arrow"><ArrowRight /></div>
           </button>
         </div>
@@ -218,16 +459,16 @@ function VipForm({ onBack }) {
 
   const handleAdd = async (e) => {
     e.preventDefault();
-    if (!form.name || !form.plate || !form.personToVisit || !form.date || !form.carModel || !form.carColor || !form.contactPerson) return;
+    if (!form.name.trim() || !form.plate.trim()) return;
 
     const { error } = await supabase.from('vip_queue').insert([{
-      name: form.name,
-      plate: form.plate,
-      person_to_visit: form.personToVisit,
-      date: form.date,
-      car_model: form.carModel,
-      car_color: form.carColor,
-      contact_person: form.contactPerson,
+      name: form.name.trim(),
+      plate: form.plate.trim(),
+      person_to_visit: form.personToVisit.trim(),
+      date: form.date || getLocalISO(),
+      car_model: form.carModel.trim(),
+      car_color: form.carColor.trim(),
+      contact_person: form.contactPerson.trim(),
       added_by: user?.name,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })
     }]);
@@ -256,7 +497,7 @@ function VipForm({ onBack }) {
 
           <div className="vp-form-heading">
             <h1 className="vp-form-title">VIP Details</h1>
-            <p className="vp-form-sub">Log a secure VIP entry pass</p>
+            <p className="vp-form-sub">Only Name &amp; Plate No. are required at first; remaining details must be filled out upon arrival.</p>
           </div>
 
           {submitted && (
@@ -273,24 +514,24 @@ function VipForm({ onBack }) {
               <input id="vip-plate" type="text" placeholder="Vehicle plate number" value={form.plate} onChange={set('plate')} required />
             </div>
             <div className="vp-field">
-              <label htmlFor="vip-car-model">Make & Model <span className="req">*</span></label>
-              <input id="vip-car-model" type="text" placeholder="e.g. Toyota Vios" value={form.carModel} onChange={set('carModel')} required />
+              <label htmlFor="vip-car-model">Make & Model</label>
+              <input id="vip-car-model" type="text" placeholder="e.g. Toyota Vios (Optional)" value={form.carModel} onChange={set('carModel')} />
             </div>
             <div className="vp-field">
-              <label htmlFor="vip-car-color">Color <span className="req">*</span></label>
-              <input id="vip-car-color" type="text" placeholder="e.g. Black" value={form.carColor} onChange={set('carColor')} required />
+              <label htmlFor="vip-car-color">Color</label>
+              <input id="vip-car-color" type="text" placeholder="e.g. Black (Optional)" value={form.carColor} onChange={set('carColor')} />
             </div>
             <div className="vp-field">
-              <label htmlFor="vip-contact">Contact Number <span className="req">*</span></label>
-              <input id="vip-contact" type="text" placeholder="e.g. 09123456789" value={form.contactPerson} onChange={set('contactPerson')} required />
+              <label htmlFor="vip-contact">Contact Number</label>
+              <input id="vip-contact" type="text" placeholder="e.g. 09123456789 (Optional)" value={form.contactPerson} onChange={set('contactPerson')} />
             </div>
             <div className="vp-field">
-              <label htmlFor="vip-person">Person to Visit <span className="req">*</span></label>
-              <input id="vip-person" type="text" placeholder="Whom they are visiting" value={form.personToVisit} onChange={set('personToVisit')} required />
+              <label htmlFor="vip-person">Person to Visit</label>
+              <input id="vip-person" type="text" placeholder="Whom they are visiting (Optional)" value={form.personToVisit} onChange={set('personToVisit')} />
             </div>
             <div className="vp-field" style={{ marginBottom: '12px' }}>
-              <label htmlFor="vip-date">Date <span className="req">*</span></label>
-              <input id="vip-date" type="date" value={form.date} onChange={set('date')} required />
+              <label htmlFor="vip-date">Date</label>
+              <input id="vip-date" type="date" value={form.date} onChange={set('date')} />
             </div>
             <button id="vip-add-btn" type="submit" className="vp-add-btn">Log Info</button>
           </div>
@@ -346,6 +587,7 @@ function GuardLogs({ onBack }) {
   };
 
   const [logs, setLogs] = useState([]);
+  const [guardMap, setGuardMap] = useState({});
   const [loading, setLoading] = useState(true);
 
   React.useEffect(() => {
@@ -354,14 +596,24 @@ function GuardLogs({ onBack }) {
 
   const fetchLogs = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('visitor_logs')
-      .select('*')
-      .eq('is_vip', showVip)
-      .order('logs_id', { ascending: false });
+    const [logsRes, guardsRes] = await Promise.all([
+      supabase
+        .from('visitor_logs')
+        .select('*')
+        .eq('is_vip', showVip)
+        .order('logs_id', { ascending: false }),
+      supabase
+        .from('guards')
+        .select('guard_id, name')
+    ]);
 
-    if (!error && data) {
-      setLogs(data);
+    if (!logsRes.error && logsRes.data) {
+      setLogs(logsRes.data);
+    }
+    if (!guardsRes.error && guardsRes.data) {
+      const map = {};
+      guardsRes.data.forEach((g) => { map[g.guard_id] = g.name; });
+      setGuardMap(map);
     }
     setLoading(false);
   };
@@ -432,8 +684,16 @@ function GuardLogs({ onBack }) {
               <div key={v.logs_id} className="gl-row" style={showVip ? { borderLeftColor: '#fbc02d' } : {}}>
                 <div className="gl-left">
                   <p className="gl-name">{v.name}</p>
-                  <p className="gl-sub"><strong>Time in:</strong> {formatTime(v.time_in)}{v.gate_in ? ` (${v.gate_in})` : ''}</p>
-                  <p className="gl-sub" style={{ color: '#555' }}>Time Out: {v.time_out || '—'}{v.time_out && v.gate_out ? ` (${v.gate_out})` : ''}</p>
+                  <p className="gl-sub">
+                    <strong>Time in:</strong> {formatTime(v.time_in)}
+                    {v.gate_in ? ` (${v.gate_in})` : ''}
+                    {guardMap[v.guard_in_id] ? ` • Guard: ${guardMap[v.guard_in_id]}` : ''}
+                  </p>
+                  <p className="gl-sub" style={{ color: '#555' }}>
+                    Time Out: {v.time_out || '—'}
+                    {v.time_out && v.gate_out ? ` (${v.gate_out})` : ''}
+                    {v.time_out && guardMap[v.guard_out_id] ? ` • Guard: ${guardMap[v.guard_out_id]}` : ''}
+                  </p>
                 </div>
                 <div className="gl-right">
                   <p className="gl-rdate">{formatDateDisplay(v.date)}</p>
@@ -465,6 +725,8 @@ function QrScanner({ onBack }) {
   const { user } = useAuth();
   const [scanResult, setScanResult] = useState(null);
   const [scanMessage, setScanMessage] = useState('');
+  const [pendingScan, setPendingScan] = useState(null);
+  const [isSavingGate, setIsSavingGate] = useState(false);
 
   const playSound = (type) => {
     try {
@@ -498,7 +760,7 @@ function QrScanner({ onBack }) {
       const speakAlert = () => {
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
-        
+
         let textToSpeak = scanMessage;
         // Strip out timestamps or clean up text for speech
         if (textToSpeak.includes('TIME IN SUCCESSFUL')) textToSpeak = 'Time in successful.';
@@ -511,14 +773,14 @@ function QrScanner({ onBack }) {
         if (femaleVoice) utterance.voice = femaleVoice;
         utterance.pitch = scanMessage.includes('WARNING') ? 1.3 : 1.0;
         utterance.rate = 0.95;
-        
+
         // Only loop warnings
         if (scanMessage.includes('WARNING')) {
           utterance.onend = () => {
             timeoutId = setTimeout(speakAlert, 1200);
           };
         }
-        
+
         window.speechSynthesis.speak(utterance);
       };
       speakAlert();
@@ -530,7 +792,7 @@ function QrScanner({ onBack }) {
   }, [scanMessage, scanResult]);
 
   const handleScan = async (detectedCodes) => {
-    if (scanResult) return;
+    if (scanResult || pendingScan) return;
     if (detectedCodes && detectedCodes.length > 0) {
       const raw = detectedCodes[0].rawValue;
       try {
@@ -543,6 +805,8 @@ function QrScanner({ onBack }) {
           return;
         }
 
+        const GATE_OPTIONS = ['Main Gate', 'South Gate', 'Elementary Gate', 'Gate 6 Admin'];
+
         const getLocalISO = () => {
           const d = new Date();
           const y = d.getFullYear();
@@ -552,8 +816,6 @@ function QrScanner({ onBack }) {
         };
 
         const dateToCheck = parsed.date || getLocalISO();
-        const now = new Date();
-        const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
 
         // Fetch logs relevant to this user
         const { data: userLogs, error } = await supabase
@@ -566,67 +828,30 @@ function QrScanner({ onBack }) {
         const existingActive = userLogs?.find(v => v.is_active);
         const alreadyLoggedToday = userLogs?.find(v => !v.is_active && v.date === dateToCheck && v.time_in && v.time_out);
 
-        let actionMsg = '';
         if (alreadyLoggedToday) {
           playSound('error');
-          actionMsg = 'WARNING: VISITOR ALREADY LOGGED TODAY!';
-        } else if (existingActive) {
-          const { error: updateErr } = await supabase
-            .from('visitor_logs')
-            .update({ time_out: timeString, is_active: false, gate_out: user?.gate || null, id_claimed: true, guard_out_id: user?.dbId || null })
-            .eq('logs_id', existingActive.logs_id);
-            
-          if (updateErr) throw updateErr;
-
-          // Delete the image from storage on Time Out
-          if (parsed.valid_id_url) {
-            try {
-              const filename = parsed.valid_id_url.split('/').pop();
-              if (filename) {
-                await supabase.storage.from('visitor_ids').remove([filename]);
-              }
-            } catch (err) {
-              console.error("Failed to delete ID image:", err);
-            }
-          }
-
-          playSound('success');
-          actionMsg = `TIME OUT SUCCESSFUL at ${timeString}`;
-        } else {
-          // Check for 10 minute expiration if timing in
-          if (parsed.generatedAt) {
-            const elapsedMinutes = (Date.now() - parsed.generatedAt) / (1000 * 60);
-            if (elapsedMinutes > 10) {
-              playSound('error');
-              setScanMessage('WARNING: QR Code Expired (exceeded 10 mins).');
-              setScanResult(parsed);
-              return;
-            }
-          }
-
-          const { error: insertErr } = await supabase
-            .from('visitor_logs')
-            .insert([{
-              name: parsed.name,
-              destination: parsed.destination || 'Campus',
-              purpose: parsed.purpose || 'Visit',
-              date: parsed.date || getLocalISO(),
-              time_in: timeString,
-              time_out: null,
-              is_active: true,
-              address: parsed.address || '',
-              is_vip: false,
-              gate_in: user?.gate || null,
-              valid_id: parsed.valid_id || '',
-              guard_in_id: user?.dbId || null
-            }]);
-            
-          if (insertErr) throw insertErr;
-          playSound('success');
-          actionMsg = `TIME IN SUCCESSFUL at ${timeString}`;
+          setScanMessage('WARNING: VISITOR ALREADY LOGGED TODAY!');
+          setScanResult(parsed);
+          return;
         }
-        setScanMessage(actionMsg);
-        setScanResult(parsed);
+
+        if (!existingActive && parsed.generatedAt) {
+          const elapsedMinutes = (Date.now() - parsed.generatedAt) / (1000 * 60);
+          if (elapsedMinutes > 10) {
+            playSound('error');
+            setScanMessage('WARNING: QR Code Expired (exceeded 10 mins).');
+            setScanResult(parsed);
+            return;
+          }
+        }
+
+        // Open gate selection pop-out before saving the scan
+        setPendingScan({
+          mode: existingActive ? 'timeout' : 'timein',
+          parsed,
+          existingActive: existingActive || null,
+          dateToCheck
+        });
       } catch (e) {
         playSound('error');
         setScanResult({ rawText: raw });
@@ -635,9 +860,84 @@ function QrScanner({ onBack }) {
     }
   };
 
+  const handleConfirmGate = async (selectedGate) => {
+    if (!pendingScan || isSavingGate) return;
+    setIsSavingGate(true);
+
+    const { mode, parsed, existingActive, dateToCheck } = pendingScan;
+    const now = new Date();
+    const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+
+    try {
+      let actionMsg = '';
+      if (mode === 'timeout' && existingActive) {
+        const { error: updateErr } = await supabase
+          .from('visitor_logs')
+          .update({
+            time_out: timeString,
+            is_active: false,
+            gate_out: selectedGate,
+            id_claimed: true,
+            guard_out_id: user?.dbId || null
+          })
+          .eq('logs_id', existingActive.logs_id);
+
+        if (updateErr) throw updateErr;
+
+        // Delete the image from storage on Time Out
+        if (parsed.valid_id_url) {
+          try {
+            const filename = parsed.valid_id_url.split('/').pop();
+            if (filename) {
+              await supabase.storage.from('visitor_ids').remove([filename]);
+            }
+          } catch (err) {
+            console.error("Failed to delete ID image:", err);
+          }
+        }
+
+        playSound('success');
+        actionMsg = `TIME OUT SUCCESSFUL at ${timeString} (${selectedGate})`;
+      } else {
+        const { error: insertErr } = await supabase
+          .from('visitor_logs')
+          .insert([{
+            name: parsed.name,
+            destination: parsed.destination || 'Campus',
+            purpose: parsed.purpose || 'Visit',
+            date: dateToCheck,
+            time_in: timeString,
+            time_out: null,
+            is_active: true,
+            address: parsed.address || '',
+            is_vip: false,
+            gate_in: selectedGate,
+            valid_id: parsed.valid_id || '',
+            guard_in_id: user?.dbId || null
+          }]);
+
+        if (insertErr) throw insertErr;
+        playSound('success');
+        actionMsg = `TIME IN SUCCESSFUL at ${timeString} (${selectedGate})`;
+      }
+
+      setPendingScan(null);
+      setScanMessage(actionMsg);
+      setScanResult({ ...parsed, scannedGate: selectedGate });
+    } catch (e) {
+      playSound('error');
+      setPendingScan(null);
+      setScanResult(parsed);
+      setScanMessage(`ERROR: ${e.message || 'Failed to save scan'}`);
+    } finally {
+      setIsSavingGate(false);
+    }
+  };
+
   const inputRef = React.useRef(null);
 
   React.useEffect(() => {
+    if (pendingScan || scanResult) return undefined;
     const lockFocus = () => {
       if (inputRef.current && document.activeElement !== inputRef.current) {
         inputRef.current.focus({ preventScroll: true });
@@ -650,7 +950,7 @@ function QrScanner({ onBack }) {
       clearInterval(interval);
       window.removeEventListener('click', lockFocus);
     };
-  }, []);
+  }, [pendingScan, scanResult]);
 
   const handleHardwareScanChange = (e) => {
     let val = e.target.value.trim();
@@ -703,8 +1003,8 @@ function QrScanner({ onBack }) {
             <span className="vp-brand-name">VisiTrack</span>
           </div>
           <p className="vp-tagline" style={{ marginBottom: '24px' }}>Handle visitors without worries</p>
-          
-          <h2 className="vip-form-title">SCAN QR</h2>
+
+          <h2 className="vip-form-title">Scan QR</h2>
 
           {!scanResult ? (
             <div style={{ width: '100%', maxWidth: '350px', margin: '0 auto', overflow: 'hidden', borderRadius: '12px', border: '2px solid #eaeaea' }}>
@@ -771,6 +1071,12 @@ function QrScanner({ onBack }) {
                         </div>
                       </div>
                     )}
+                    {scanResult.scannedGate && (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #eee', paddingBottom: '8px' }}>
+                        <span style={{ fontWeight: '600', color: '#555', paddingRight: '1rem', flexShrink: 0 }}>Scanned Gate:</span>
+                        <span style={{ textAlign: 'right', wordBreak: 'break-word', fontWeight: '600', color: '#1b6348' }}>{scanResult.scannedGate}</span>
+                      </div>
+                    )}
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span style={{ fontWeight: '600', color: '#555', paddingRight: '1rem', flexShrink: 0 }}>Date:</span>
                       <span style={{ textAlign: 'right', wordBreak: 'break-word' }}>{scanResult.date}</span>
@@ -788,12 +1094,106 @@ function QrScanner({ onBack }) {
                 onClick={() => setScanResult(null)}
                 style={{ width: '100%', maxWidth: '250px' }}
               >
-                SCAN ANOTHER
+                Scan Another
               </button>
             </div>
           )}
         </div>
       </div>
+
+      {pendingScan && (
+        <div
+          id="qr-gate-modal"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(6px)',
+            WebkitBackdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+            zIndex: 9999
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '400px',
+              background: '#ffffff',
+              borderRadius: '22px',
+              padding: '28px 24px',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.25)',
+              textAlign: 'center',
+              color: '#1a2820'
+            }}
+          >
+            <span
+              style={{
+                display: 'inline-block',
+                padding: '4px 12px',
+                borderRadius: '999px',
+                fontSize: '0.75rem',
+                fontWeight: '700',
+                marginBottom: '10px',
+                background: pendingScan.mode === 'timeout' ? '#fef3c7' : '#dcfce7',
+                color: pendingScan.mode === 'timeout' ? '#b45309' : '#15803d'
+              }}
+            >
+              {pendingScan.mode === 'timeout' ? 'Time-Out Scan' : 'Time-In Scan'}
+            </span>
+            <h3 style={{ margin: '0 0 6px', fontSize: '1.35rem', fontWeight: '800' }}>
+              Select Gate
+            </h3>
+            <p style={{ margin: '0 0 18px', fontSize: '0.92rem', color: '#556358' }}>
+              Which gate was <strong>{pendingScan.parsed.name}</strong> scanned at?
+            </p>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '10px', marginBottom: '14px' }}>
+              {GATE_OPTIONS.map((gateName) => (
+                <button
+                  key={gateName}
+                  type="button"
+                  disabled={isSavingGate}
+                  onClick={() => handleConfirmGate(gateName)}
+                  style={{
+                    padding: '13px 16px',
+                    borderRadius: '12px',
+                    border: '1.5px solid #d4cfc3',
+                    background: '#faf8f4',
+                    color: '#1a2820',
+                    fontSize: '0.98rem',
+                    fontWeight: '700',
+                    cursor: isSavingGate ? 'not-allowed' : 'pointer',
+                    opacity: isSavingGate ? 0.6 : 1,
+                    transition: 'all 0.2s ease'
+                  }}
+                >
+                  {gateName}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              disabled={isSavingGate}
+              onClick={() => setPendingScan(null)}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: '#6b7280',
+                fontSize: '0.9rem',
+                fontWeight: '600',
+                cursor: 'pointer',
+                padding: '6px 12px'
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -805,12 +1205,12 @@ function VipQueueList({ onBack }) {
   const { user } = useAuth();
   const [queue, setQueue] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
-  const [passengerCounts, setPassengerCounts] = React.useState({});
+  const [arrivingVip, setArrivingVip] = React.useState(null);
   const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
   React.useEffect(() => {
     fetchQueue();
-    
+
     const channel = supabase
       .channel('vip-queue-realtime')
       .on(
@@ -830,32 +1230,65 @@ function VipQueueList({ onBack }) {
     setLoading(false);
   };
 
-  const handlePassengerCountChange = (id, count) => {
-    setPassengerCounts(prev => ({ ...prev, [id]: count }));
+  const hasQueueMissingDetails = (vip) => {
+    return (
+      !vip?.car_model?.trim() ||
+      !vip?.car_color?.trim() ||
+      !vip?.contact_person?.trim() ||
+      !vip?.person_to_visit?.trim()
+    );
+  };
+
+  const completeVipArrival = async (vip, details) => {
+    const purposeStr = buildVipPurpose({
+      passengers: vip.passengers_count || 1,
+      carModel: details.carModel,
+      carColor: details.carColor,
+      plate: details.plate,
+      contact: details.contactPerson
+    });
+
+    await supabase.from('vip_queue').delete().eq('vip_id', vip.vip_id);
+
+    const { error: insertError } = await supabase
+      .from('visitor_logs')
+      .insert([{
+        name: vip.name,
+        destination: details.personToVisit || '—',
+        purpose: purposeStr,
+        date: getLocalISO(),
+        time_in: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }),
+        time_out: null,
+        is_active: true,
+        is_vip: true,
+        gate_in: details.gateIn || user?.gate || null,
+        guard_in_id: user?.dbId || null
+      }]);
+
+    if (insertError) {
+      console.error(insertError);
+      alert('Failed to mark VIP as arrived.');
+    } else {
+      setArrivingVip(null);
+    }
+
+    fetchQueue();
   };
 
   const handleArrived = async (vip) => {
-    const pCount = passengerCounts[vip.id] || vip.passengers_count || 1;
-    const vehicleStr = vip.car_model ? `${vip.car_model}${vip.car_color ? ` (${vip.car_color})` : ''}` : '';
+    if (hasQueueMissingDetails(vip)) {
+      setArrivingVip(vip);
+      return;
+    }
 
-    // Delete from queue
-    await supabase.from('vip_queue').delete().eq('vip_id', vip.vip_id);
-
-    // Insert to visitor_logs
-    await supabase.from('visitor_logs').insert([{
-      name: vip.name,
-      destination: vip.person_to_visit || vip.destination || 'VIP Visit',
-      purpose: `VIP | Passengers: ${pCount} | Vehicle: ${vehicleStr || '—'} | Plate: ${vip.plate || '—'} | Contact: ${vip.contact_person || '—'}`,
-      date: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(),
-      time_in: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }),
-      time_out: null,
-      is_active: true,
-      is_vip: true,
-      gate_in: user?.gate || null,
-      guard_in_id: user?.dbId || null
-    }]);
-
-    fetchQueue();
+    await completeVipArrival(vip, {
+      plate: vip.plate || '',
+      carModel: vip.car_model || '',
+      carColor: vip.car_color || '',
+      contactPerson: vip.contact_person || '',
+      personToVisit: vip.person_to_visit || vip.destination || '',
+      gateIn: user?.gate || null
+    });
   };
 
   const handleCancel = async (id) => {
@@ -888,71 +1321,56 @@ function VipQueueList({ onBack }) {
             ) : queue.length === 0 ? (
               <p className="vp-form-sub" style={{ textAlign: 'center', margin: '40px 0' }}>No VIPs queued currently</p>
             ) : (
-              queue.map(v => (
-                <div key={v.vip_id} style={{ background: 'rgba(255, 255, 255, 0.45)', backdropFilter: 'blur(24px) saturate(1.6)', WebkitBackdropFilter: 'blur(24px) saturate(1.6)', border: '1px solid rgba(255, 255, 255, 0.65)', borderTop: '1px solid rgba(255, 255, 255, 0.85)', borderRadius: '16px', padding: '24px', borderLeft: '6px solid #dcb353', boxShadow: '0 2px 4px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255, 255, 255, 0.7)', display: 'flex', flexDirection: 'column', width: '100%', boxSizing: 'border-box' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', flex: 1 }}>
-                    <div>
-                      <p style={{ fontSize: '1.4rem', fontWeight: '900', color: '#1a2820', margin: '0 0 8px' }}>{v.name}</p>
-                      <p style={{ margin: '0 0 6px', fontSize: '1rem', color: '#444' }}><strong>Plate No:</strong> {v.plate}</p>
-                      <p style={{ margin: '0 0 6px', fontSize: '1rem', color: '#444' }}><strong>Vehicle:</strong> {v.car_model || '—'} ({v.car_color || '—'})</p>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '0 0 6px' }}>
-                        <span style={{ fontSize: '1rem', color: '#444' }}><strong>Passengers:</strong></span>
-                        <select
-                          value={passengerCounts[v.vip_id] || v.passengers_count || 1}
-                          onChange={(e) => handlePassengerCountChange(v.vip_id, parseInt(e.target.value, 10))}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: '8px',
-                            border: '1px solid #ccc',
-                            fontSize: '0.95rem',
-                            outline: 'none',
-                            cursor: 'pointer',
-                            backgroundColor: '#fff',
-                            fontFamily: 'inherit'
-                          }}
-                        >
-                          <option value="1">1 Passenger</option>
-                          <option value="2">2 Passengers</option>
-                          <option value="3">3 Passengers</option>
-                          <option value="4">4 Passengers</option>
-                          <option value="5">5 Passengers</option>
-                          <option value="6">6 Passengers</option>
-                          <option value="7">7 Passengers</option>
-                          <option value="8">8 Passengers</option>
-                          <option value="9">9 Passengers</option>
-                          <option value="10">10 Passengers</option>
-                        </select>
+              queue.map(v => {
+                const vehicleLabel = v.car_model
+                  ? `${v.car_model}${v.car_color ? ` (${v.car_color})` : ''}`
+                  : (v.car_color ? `Color: ${v.car_color}` : '—');
+                return (
+                  <div key={v.vip_id} style={{ background: 'rgba(255, 255, 255, 0.45)', backdropFilter: 'blur(24px) saturate(1.6)', WebkitBackdropFilter: 'blur(24px) saturate(1.6)', border: '1px solid rgba(255, 255, 255, 0.65)', borderTop: '1px solid rgba(255, 255, 255, 0.85)', borderRadius: '16px', padding: '24px', borderLeft: '6px solid #dcb353', boxShadow: '0 2px 4px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255, 255, 255, 0.7)', display: 'flex', flexDirection: 'column', width: '100%', boxSizing: 'border-box' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', flex: 1 }}>
+                      <div>
+                        <p style={{ fontSize: '1.4rem', fontWeight: '900', color: '#1a2820', margin: '0 0 8px' }}>{v.name}</p>
+                        <p style={{ margin: '0 0 6px', fontSize: '1rem', color: '#444' }}><strong>Plate No:</strong> {v.plate}</p>
+                        <p style={{ margin: '0 0 6px', fontSize: '1rem', color: '#444' }}><strong>Vehicle:</strong> {vehicleLabel}</p>
+                        <p style={{ margin: '0 0 6px', fontSize: '1rem', color: '#444' }}><strong>Contact No:</strong> {v.contact_person || '—'}</p>
+                        <p style={{ margin: 0, fontSize: '1rem', color: '#444' }}><strong>Logged By:</strong> {v.added_by} {v.timestamp ? `at ${v.timestamp}` : ''}</p>
                       </div>
-                      <p style={{ margin: '0 0 6px', fontSize: '1rem', color: '#444' }}><strong>Contact No:</strong> {v.contact_person || '—'}</p>
-                      <p style={{ margin: 0, fontSize: '1rem', color: '#444' }}><strong>Logged By:</strong> {v.added_by} {v.timestamp ? `at ${v.timestamp}` : ''}</p>
+                      <div style={{ textAlign: 'right' }}>
+                        <p style={{ margin: '0 0 8px', color: '#c62828', fontWeight: '800', fontSize: '1rem' }}>Expected: {formatDateDisplay(v.date) || '—'}</p>
+                        <p style={{ margin: '0 0 10px', fontSize: '1rem', color: '#444' }}>
+                          {v.person_to_visit ? `Visiting: ${v.person_to_visit}` : (v.destination || 'Visiting: —')}
+                        </p>
+                        <span style={{ backgroundColor: '#fff8e1', color: '#f57f17', border: '1px solid #ffe082', borderRadius: '20px', padding: '4px 12px', fontSize: '0.8rem', fontWeight: '800', display: 'inline-block' }}>VIP STATUS</span>
+                      </div>
                     </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <p style={{ margin: '0 0 8px', color: '#c62828', fontWeight: '800', fontSize: '1rem' }}>Expected: {formatDateDisplay(v.date)}</p>
-                      <p style={{ margin: '0 0 10px', fontSize: '1rem', color: '#444' }}>
-                        {v.person_to_visit ? `Visiting: ${v.person_to_visit}` : v.destination}
-                      </p>
-                      <span style={{ backgroundColor: '#fff8e1', color: '#f57f17', border: '1px solid #ffe082', borderRadius: '20px', padding: '4px 12px', fontSize: '0.8rem', fontWeight: '800', display: 'inline-block' }}>VIP STATUS</span>
-                    </div>
-                  </div>
 
-                  <div style={{ display: 'flex', gap: '16px', marginTop: '24px', borderTop: '1px solid rgba(0,0,0,0.06)', paddingTop: '20px' }}>
-                    <button
-                      onClick={() => handleArrived(v)}
-                      style={{ flex: 1, padding: '14px', backgroundColor: '#e8f5e9', color: '#2e7d32', border: '1px solid #c8e6c9', borderRadius: '10px', fontWeight: '800', cursor: 'pointer', transition: 'all 0.2s', fontSize: '1.05rem' }}>
-                      ✓ Mark Arrived
-                    </button>
-                    <button
-                      onClick={() => handleCancel(v.vip_id)}
-                      style={{ flex: 1, padding: '14px', backgroundColor: '#ffebee', color: '#c62828', border: '1px solid #ffcdd2', borderRadius: '10px', fontWeight: '800', cursor: 'pointer', transition: 'all 0.2s', fontSize: '1.05rem' }}>
-                      ✕ Cancel
-                    </button>
+                    <div style={{ display: 'flex', gap: '16px', marginTop: '24px', borderTop: '1px solid rgba(0,0,0,0.06)', paddingTop: '20px' }}>
+                      <button
+                        onClick={() => handleArrived(v)}
+                        style={{ flex: 1, padding: '14px', backgroundColor: '#e8f5e9', color: '#2e7d32', border: '1px solid #c8e6c9', borderRadius: '10px', fontWeight: '800', cursor: 'pointer', transition: 'all 0.2s', fontSize: '1.05rem' }}>
+                        ✓ Mark Arrived
+                      </button>
+                      <button
+                        onClick={() => handleCancel(v.vip_id)}
+                        style={{ flex: 1, padding: '14px', backgroundColor: '#ffebee', color: '#c62828', border: '1px solid #ffcdd2', borderRadius: '10px', fontWeight: '800', cursor: 'pointer', transition: 'all 0.2s', fontSize: '1.05rem' }}>
+                        ✕ Cancel
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
       </div>
+
+      {arrivingVip && (
+        <VipArrivalDetailsModal
+          vip={arrivingVip}
+          onCancel={() => setArrivingVip(null)}
+          onConfirm={(details) => completeVipArrival(arrivingVip, details)}
+        />
+      )}
     </div>
   );
 }
@@ -971,7 +1389,7 @@ function ActiveVisitorsScreen({ onBack }) {
 
   React.useEffect(() => {
     fetchActiveLogs();
-    
+
     const channel = supabase
       .channel('active-visitors-realtime')
       .on(

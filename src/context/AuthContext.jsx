@@ -32,7 +32,7 @@ function loadSession() {
   const tabSession = sessionStorage.getItem(SESSION_KEY);
   if (tabSession) {
     const parsed = JSON.parse(tabSession);
-    
+
     let shouldLogout = false;
     if (parsed.role === 'guard' && parsed.loginTime) {
       const lastMidnight = new Date();
@@ -57,7 +57,7 @@ function loadSession() {
     const savedGuard = localStorage.getItem(GUARD_LOCAL_KEY);
     if (savedGuard) {
       const parsed = JSON.parse(savedGuard);
-      
+
       let shouldLogout = false;
       if (parsed.loginTime) {
         const lastMidnight = new Date();
@@ -125,7 +125,7 @@ export function AuthProvider({ children }) {
           setUser(updated);
           const tabSession = sessionStorage.getItem(SESSION_KEY);
           if (tabSession) sessionStorage.setItem(SESSION_KEY, JSON.stringify(updated));
-          
+
           const localGuard = localStorage.getItem(GUARD_LOCAL_KEY);
           if (localGuard) localStorage.setItem(GUARD_LOCAL_KEY, JSON.stringify(updated));
         }
@@ -151,8 +151,8 @@ export function AuthProvider({ children }) {
               },
               body: JSON.stringify({ is_online: false, gate: null }),
               keepalive: true
-            }).catch(() => {}); // ignore fetch errors on unload
-          } catch (e) {}
+            }).catch(() => { }); // ignore fetch errors on unload
+          } catch (e) { }
           // Fallback: synchronous XHR (works in some browsers on unload)
           supabase.from('guards').update({ is_online: false, gate: null }).eq('guard_id', dbId);
         }
@@ -187,7 +187,7 @@ export function AuthProvider({ children }) {
   };
 
   // Guard login
-  const guardLogin = async (guardId, password, remember, gate) => {
+  const guardLogin = async (guardId, password, remember) => {
     try {
       const { data, error } = await supabase
         .from('guards')
@@ -197,11 +197,11 @@ export function AuthProvider({ children }) {
 
       if (error || !data || data.password !== password) return false;
 
-      // Track active guard: mark online, record gate & last_login
+      // Track active guard: mark online & record last_login
       const todayISO = new Date().toISOString().split('T')[0];
       await supabase
         .from('guards')
-        .update({ last_login: todayISO, is_online: true, gate: gate || null, login_time: Date.now() })
+        .update({ last_login: todayISO, is_online: true, gate: null, login_time: Date.now() })
         .eq('guard_id', data.guard_id);
 
       let photoSignedUrl = null;
@@ -217,7 +217,7 @@ export function AuthProvider({ children }) {
         dbId: data.guard_id,
         role: 'guard',
         photo: photoSignedUrl,
-        gate: gate || null,
+        gate: null,
         loginTime: Date.now(),
       };
       setUser(userData);
@@ -260,7 +260,7 @@ export function AuthProvider({ children }) {
       const savedGuard = localStorage.getItem(GUARD_LOCAL_KEY);
       if (savedGuard) {
         const parsed = JSON.parse(savedGuard);
-        
+
         let shouldLogout = false;
         if (parsed.loginTime) {
           const lastMidnight = new Date();
@@ -292,7 +292,7 @@ export function AuthProvider({ children }) {
       const now = new Date();
       const timeElapsed = now.getTime() - user.loginTime;
       const twentyFourHours = 24 * 60 * 60 * 1000;
-      
+
       const midnight = new Date(now);
       midnight.setHours(24, 0, 0, 0);
       const timeToMidnight = midnight.getTime() - now.getTime();

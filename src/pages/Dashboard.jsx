@@ -22,6 +22,7 @@ const formatTime = (t) => {
 export default function Dashboard() {
   const navigate = useNavigate();
   const [logs, setLogs] = useState([]);
+  const [guardMap, setGuardMap] = useState({});
   const [totalGuards, setTotalGuards] = useState(0);
   const [activeGuardsToday, setActiveGuardsToday] = useState(0);
   const [activeGuards, setActiveGuards] = useState([]);
@@ -94,6 +95,9 @@ export default function Dashboard() {
       .select('*');
 
     if (allGuards) {
+      const map = {};
+      allGuards.forEach((g) => { map[g.guard_id] = g.name; });
+      setGuardMap(map);
       setTotalGuards(allGuards.length);
 
       // Live online guards — used for both the stat card and the guard list
@@ -265,7 +269,7 @@ export default function Dashboard() {
                       <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                       <polyline points="9 22 9 12 15 12 15 22" />
                     </svg>
-                    {guard.gate || 'Unassigned'}
+                    {guard.gate || 'On Duty'}
                   </div>
                 </div>
               ))}
@@ -325,9 +329,19 @@ export default function Dashboard() {
                             )}
                           </div>
                         </td>
-                        <td>{log.gate_in || '—'}</td>
+                        <td>
+                          <div>{log.gate_in || '—'}</div>
+                          {guardMap[log.guard_in_id] && (
+                            <div style={{ fontSize: '0.72rem', color: '#6b7280' }}>{guardMap[log.guard_in_id]}</div>
+                          )}
+                        </td>
                         <td>{formatTime(log.time_out) || '—'}</td>
-                        <td>{log.gate_out || '—'}</td>
+                        <td>
+                          <div>{log.gate_out || '—'}</div>
+                          {guardMap[log.guard_out_id] && (
+                            <div style={{ fontSize: '0.72rem', color: '#6b7280' }}>{guardMap[log.guard_out_id]}</div>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

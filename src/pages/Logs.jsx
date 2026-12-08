@@ -46,18 +46,29 @@ export default function Logs() {
   const [isExporting, setIsExporting] = useState(false);
 
   const [logs, setLogs] = useState([]);
+  const [guardMap, setGuardMap] = useState({});
   const [loading, setLoading] = useState(true);
 
   const fetchLogs = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('visitor_logs')
-      .select('*')
-      .eq('is_vip', false)
-      .order('logs_id', { ascending: false });
+    const [logsRes, guardsRes] = await Promise.all([
+      supabase
+        .from('visitor_logs')
+        .select('*')
+        .eq('is_vip', false)
+        .order('logs_id', { ascending: false }),
+      supabase
+        .from('guards')
+        .select('guard_id, name')
+    ]);
 
-    if (!error && data) {
-      setLogs(data);
+    if (!logsRes.error && logsRes.data) {
+      setLogs(logsRes.data);
+    }
+    if (!guardsRes.error && guardsRes.data) {
+      const map = {};
+      guardsRes.data.forEach((g) => { map[g.guard_id] = g.name; });
+      setGuardMap(map);
     }
     setLoading(false);
   };
@@ -197,7 +208,9 @@ export default function Logs() {
           Destination: log.destination || '',
           Purpose: log.purpose || '',
           'Gate In': log.gate_in || '',
-          'Gate Out': log.gate_out || ''
+          'Guard In': guardMap[log.guard_in_id] || '',
+          'Gate Out': log.gate_out || '',
+          'Guard Out': guardMap[log.guard_out_id] || ''
         };
       } else {
         return {
@@ -213,7 +226,9 @@ export default function Logs() {
           Purpose: log.purpose || '',
           'Valid ID': log.valid_id || '',
           'Gate In': log.gate_in || '',
-          'Gate Out': log.gate_out || ''
+          'Guard In': guardMap[log.guard_in_id] || '',
+          'Gate Out': log.gate_out || '',
+          'Guard Out': guardMap[log.guard_out_id] || ''
         };
       }
     });
@@ -309,23 +324,25 @@ export default function Logs() {
             <table className="logs-data-table">
               <thead>
                 <tr>
-                  <th>DATE</th>
-                  <th>NAME</th>
-                  <th>ADDRESS</th>
-                  <th>DESTINATION</th>
-                  <th>PURPOSE</th>
-                  <th>VALID ID</th>
-                  <th>TIME-IN</th>
-                  <th>GATE-IN</th>
-                  <th>TIME-OUT</th>
-                  <th>GATE-OUT</th>
-                  <th>DURATION</th>
+                  <th>Date</th>
+                  <th>Name</th>
+                  <th>Address</th>
+                  <th>Destination</th>
+                  <th>Purpose</th>
+                  <th>Valid ID</th>
+                  <th>Time-In</th>
+                  <th>Gate-In</th>
+                  <th>Guard-In</th>
+                  <th>Time-Out</th>
+                  <th>Gate-Out</th>
+                  <th>Guard-Out</th>
+                  <th>Duration</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="11" style={{ textAlign: 'center' }}>Loading logs...</td>
+                    <td colSpan="13" style={{ textAlign: 'center' }}>Loading logs...</td>
                   </tr>
                 ) : sortedLogs.length > 0 ? (
                   sortedLogs.map((log) => (
@@ -356,14 +373,16 @@ export default function Logs() {
                         </div>
                       </td>
                       <td>{log.gate_in || '—'}</td>
+                      <td>{guardMap[log.guard_in_id] || '—'}</td>
                       <td>{formatTime(log.time_out) || '—'}</td>
                       <td>{log.gate_out || '—'}</td>
+                      <td>{guardMap[log.guard_out_id] || '—'}</td>
                       <td>{log.time_out ? calculateDuration(log.time_in, log.time_out) : '-'}</td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="11" style={{ textAlign: 'center' }}>No logs found</td>
+                    <td colSpan="13" style={{ textAlign: 'center' }}>No logs found</td>
                   </tr>
                 )}
               </tbody>

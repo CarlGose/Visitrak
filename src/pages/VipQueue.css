@@ -1,9 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
-
 .vip-queue-page {
   min-height: 100vh;
   width: 100vw;
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: var(--font-main);
   display: flex;
   align-items: center;
   justify-content: center;

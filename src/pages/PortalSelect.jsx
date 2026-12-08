@@ -61,7 +61,7 @@ export default function PortalSelect() {
           <div className="ps-brand">
             <img src="/wuplogo.png" alt="WUP Logo" className="ps-logo ps-logo--wup" />
             <div className="ps-brand-text">
-              <span className="ps-univ-tag">WESLEYAN UNIVERSITY-PHILIPPINES</span>
+              <span className="ps-univ-tag">Wesleyan University - Philippines</span>
               <h1 className="ps-brand-name">VisiTrack</h1>
               <p className="ps-brand-tagline">Campus Security & Visitor Management System</p>
             </div>

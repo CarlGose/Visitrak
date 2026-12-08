@@ -205,9 +205,8 @@
   background-color: #f1f5f9;
   font-weight: 700;
   color: #4b5563;
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.5px;
+  font-size: 0.8rem;
+  letter-spacing: 0.2px;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -338,11 +337,10 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 0.65rem;
+  font-family: var(--font-main);
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
+  letter-spacing: 0.2px;
   color: #15803d;
   background-color: #ecfdf5;
   border: 1px solid rgba(22, 163, 74, 0.25);

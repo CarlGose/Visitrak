@@ -376,17 +376,17 @@ export default function VipLogs() {
             <table className="logs-data-table">
               <thead>
                 <tr>
-                  <th>DATE</th>
-                  <th>TIME IN</th>
-                  <th>TIME OUT</th>
-                  <th>DURATION</th>
-                  <th>NAME</th>
-                  <th>PLATE NO.</th>
-                  <th>VEHICLE</th>
-                  <th>COLOR</th>
-                  <th>PASSENGERS</th>
-                  <th>CONTACT NO.</th>
-                  <th>PERSON TO VISIT</th>
+                  <th>Date</th>
+                  <th>Time In</th>
+                  <th>Time Out</th>
+                  <th>Duration</th>
+                  <th>Name</th>
+                  <th>Plate No.</th>
+                  <th>Vehicle</th>
+                  <th>Color</th>
+                  <th>Passengers</th>
+                  <th>Contact No.</th>
+                  <th>Person to Visit</th>
                 </tr>
               </thead>
               <tbody>

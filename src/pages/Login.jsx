@@ -52,7 +52,7 @@ export default function Login() {
           <div className="login-brand-header">
             <img src="/wuplogo.png" alt="WUP Logo" className="login-brand-logo login-brand-logo--wup" />
             <div className="login-brand-text">
-              <span className="login-univ-tag">WESLEYAN UNIVERSITY-PHILIPPINES</span>
+              <span className="login-univ-tag">Wesleyan University - Philippines</span>
               <h1 className="login-brand-title">VisiTrack</h1>
               <p className="login-brand-tagline">Campus Security & Visitor Management System</p>
             </div>

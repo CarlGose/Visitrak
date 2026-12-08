@@ -3,13 +3,11 @@
    Claymorphism redesign with warm palette & sage green accents
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
-
 /* ── Page Shell ──────────────────────────────────────────── */
 .guard-login-page {
   min-height: 100vh;
   width: 100%;
-  font-family: var(--font-main, 'Bebas Neue', sans-serif);
+  font-family: var(--font-main);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -126,9 +124,9 @@
 }
 
 .guard-univ-tag {
-  font-family: 'Cinzel', serif, var(--font-main);
-  font-size: 0.62rem;
-  letter-spacing: 1.8px;
+  font-family: var(--font-main);
+  font-size: 0.72rem;
+  letter-spacing: 0.4px;
   font-weight: 700;
   color: #c99014;
   background: rgba(201, 144, 20, 0.08);
@@ -140,10 +138,10 @@
 }
 
 .guard-brand-title {
-  font-family: var(--font-main, 'Bebas Neue', sans-serif);
-  font-size: 2.5rem;
-  font-weight: 900;
-  letter-spacing: -1px;
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: 2.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1;
   margin: 0;
   background: linear-gradient(135deg, #13422e 0%, #1e6d49 38%, #c99014 78%, #8f650b 100%);
@@ -264,11 +262,10 @@
   background: rgba(201, 144, 20, 0.08);
   border: 1px solid rgba(201, 144, 20, 0.25);
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: #c99014;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
+  letter-spacing: 0.2px;
   margin-bottom: 8px;
 }
 
@@ -281,10 +278,10 @@
 }
 
 .guard-login-welcome {
-  font-family: var(--font-main, 'Bebas Neue', sans-serif);
-  font-size: 2.35rem;
-  font-weight: 900;
-  letter-spacing: -0.8px;
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: 2.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.15;
   margin: 0 0 6px;
   background: linear-gradient(135deg, #13422e 0%, #1e6d49 42%, #c99014 82%, #8f650b 100%);
@@ -310,11 +307,9 @@
 }
 
 .guard-login-field label {
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: #1e3828;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .guard-login-field input,
@@ -326,7 +321,7 @@
   font-size: 1rem;
   font-weight: 500;
   color: #1a2c20;
-  font-family: var(--font-main, 'Bebas Neue', sans-serif);
+  font-family: var(--font-main);
   box-shadow:
     inset 2px 2px 4px rgba(166, 158, 140, 0.18),
     inset -1px -1px 3px rgba(255, 255, 255, 0.95),
@@ -399,7 +394,7 @@
   overflow: hidden;
   background: linear-gradient(135deg, #c99014 0%, #a4720a 100%);
   color: #ffffff;
-  font-family: var(--font-main, 'Bebas Neue', sans-serif);
+  font-family: var(--font-main);
   font-size: 1.02rem;
   font-weight: 700;
   letter-spacing: 0.04em;

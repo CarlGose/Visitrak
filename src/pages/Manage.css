@@ -194,11 +194,11 @@
 
 .modal-title {
   color: #2e5944;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
   margin-top: 0;
   margin-bottom: 24px;
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: var(--font-display, 'Outfit', sans-serif);
 }
 
 .modal-form {
@@ -217,7 +217,6 @@
   font-size: 14px;
   font-weight: 600;
   color: #333;
-  text-transform: uppercase;
 }
 
 .form-group input {

@@ -6,7 +6,6 @@ import './GuardLogin.css';
 export default function GuardLogin() {
   const [guardId, setGuardId] = useState('');
   const [password, setPassword] = useState('');
-  const [gate, setGate] = useState('');
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -26,8 +25,7 @@ export default function GuardLogin() {
     setError('');
     setLoading(true);
     await new Promise(r => setTimeout(r, 400));
-    if (!gate) { setError('Please select your gate.'); setLoading(false); return; }
-    const ok = await guardLogin(guardId, password, remember, gate);
+    const ok = await guardLogin(guardId, password, remember);
     setLoading(false);
     if (ok) {
       navigate('/guard/dashboard');
@@ -53,7 +51,7 @@ export default function GuardLogin() {
           <div className="guard-brand-header">
             <img src="/wuplogo.png" alt="WUP Logo" className="guard-brand-logo guard-brand-logo--wup" />
             <div className="guard-brand-text">
-              <span className="guard-univ-tag">WESLEYAN UNIVERSITY-PHILIPPINES</span>
+              <span className="guard-univ-tag">Wesleyan University - Philippines</span>
               <h1 className="guard-brand-title">VisiTrack</h1>
               <p className="guard-brand-tagline">Campus Security & Visitor Management System</p>
             </div>
@@ -98,24 +96,6 @@ export default function GuardLogin() {
             />
           </div>
 
-
-          {/* Gate Selection */}
-          <div className="guard-login-field">
-            <label htmlFor="guard-gate">Gate Assignment</label>
-            <select
-              id="guard-gate"
-              value={gate}
-              onChange={e => setGate(e.target.value)}
-              required
-              style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1.5px solid #c9c1aa', fontSize: '0.95rem', fontFamily: 'inherit', backgroundColor: '#fafaf7', color: gate ? '#1a2820' : '#888', appearance: 'auto', cursor: 'pointer' }}
-            >
-              <option value="" disabled>Select your gate</option>
-              <option value="Main Gate">Main Gate</option>
-              <option value="South Gate">South Gate</option>
-              <option value="Elementary Gate">Elementary Gate</option>
-              <option value="Gate 6 Admin">Gate 6 Admin</option>
-            </select>
-          </div>
 
           {/* Remember Me */}
           <div className="guard-login-remember" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '24px', padding: '0 4px' }}>

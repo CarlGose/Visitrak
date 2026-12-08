@@ -16,7 +16,7 @@
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  font-family: var(--font-main, 'Bebas Neue', sans-serif);
+  font-family: var(--font-main);
   color: var(--color-text, #2d2a24);
   padding: 20px 20px 40px;
   box-sizing: border-box;
@@ -153,8 +153,8 @@
   border-radius: var(--radius-sm, 16px);
   font-size: 1rem;
   color: var(--color-text, #2d2a24);
-  font-family: var(--font-main, 'Bebas Neue', sans-serif);
-  font-weight: 600;
+  font-family: var(--font-main);
+  font-weight: 500;
   box-shadow: var(--shadow-inset);
   transition: var(--transition, all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1));
   box-sizing: border-box;
@@ -239,10 +239,9 @@
 .custom-optgroup {
   padding: 8px 16px 4px;
   font-size: 0.85rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #6b8f7e;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.2px;
 }
 
 .custom-option {
@@ -280,8 +279,8 @@
   box-shadow: var(--shadow-inset);
   font-size: 1rem;
   color: var(--color-text-muted, #7a756b);
-  font-family: var(--font-main, 'Bebas Neue', sans-serif);
-  font-weight: 600;
+  font-family: var(--font-main);
+  font-weight: 500;
   user-select: none;
 }
 
@@ -336,8 +335,7 @@
     -4px -4px 10px rgba(255, 255, 255, 0.8),
     inset 2px 2px 4px rgba(255, 255, 255, 0.4),
     inset -1px -1px 3px rgba(0, 0, 0, 0.15);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.2px;
 }
 
 .btn-submit:hover {
@@ -527,11 +525,11 @@
 
 .qr-pass-header h2 {
   margin: 0;
-  font-family: var(--font-main, 'Bebas Neue', sans-serif);
-  font-size: 1.6rem;
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: 1.5rem;
   color: #111;
-  font-weight: 800;
-  letter-spacing: 0.5px;
+  font-weight: 700;
+  letter-spacing: normal;
 }
 
 .qr-pass-body {
@@ -672,8 +670,8 @@
   border: none;
   outline: none;
   font-size: 0.9rem;
-  font-family: var(--font-main, 'Bebas Neue', sans-serif);
-  font-weight: 600;
+  font-family: var(--font-main);
+  font-weight: 500;
   color: var(--color-text, #2d2a24);
   background: transparent;
   padding: 0;
